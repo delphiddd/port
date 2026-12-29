@@ -129,7 +129,7 @@ label{display:grid;gap:4px;font-size:14px;font-weight:600}.two label{align-conte
 </div></section>
 </div>
 </main>
-<footer class="band sm mute" style="border-top:1px solid var(--line)"><div class="in">กำไรคิดจากต้นทุนเฉลี่ย รวมค่าธรรมเนียมแล้ว ราคาหุ้นไม่ใช่เรียลไทม์ ดูเวลาอัปเดตด้านบน ข้อมูลนี้เป็นบันทึกการลงทุนส่วนตัว ไม่ใช่คำแนะนำให้ซื้อหรือขาย<p style="margin-top:10px;font-size:16px">ไอคอนหุ้นจาก <a href="https://elbstream.com" target="_blank" rel="noopener" style="color:inherit">Elbstream</a></p><p style="margin-top:10px"><button class="txt" id="blog">สำหรับเจ้าของพอร์ต</button></p></div></footer>
+<footer class="band sm mute" style="border-top:1px solid var(--line)"><div class="in">กำไรคิดจากต้นทุนเฉลี่ย รวมค่าธรรมเนียมแล้ว ราคาหุ้นไม่ใช่เรียลไทม์ ดูเวลาอัปเดตด้านบน ข้อมูลนี้เป็นบันทึกการลงทุนส่วนตัว ไม่ใช่คำแนะนำให้ซื้อหรือขาย<p style="margin-top:10px;font-size:16px">ไอคอนหุ้นจาก <a href="https://elbstream.com" target="_blank" rel="noopener" style="color:inherit">Elbstream</a><span id="src" hidden> ราคาปิดจาก <a href="https://marketstack.com" target="_blank" rel="noopener" style="color:inherit">Marketstack</a></span></p><p style="margin-top:10px"><button class="txt" id="blog">สำหรับเจ้าของพอร์ต</button></p></div></footer>
 
 <dialog id="dtx" aria-labelledby="dtxh"><form id="ftx" novalidate>
   <h2 id="dtxh">บันทึกรายการ</h2>
@@ -262,6 +262,7 @@ $('hold').addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.remo
 function render(){
   const C=calc(S),has=S.tx.length>0,can=(owner||demo)&&!peek;$('bview').hidden=!owner||demo;$('bview').textContent=peek?'กลับไปโหมดแก้ไข':'ดูแบบที่คนอื่นเห็น';
   $('demo').hidden=!demo;$('own').hidden=$('town').hidden=!can;$('eown').hidden=!owner||peek;$('bpx').hidden=!C.rows.length;
+  $('src').hidden=!Object.keys(auto).length;
   $('emptyt').textContent=owner&&!peek?'เริ่มจากหุ้นที่ถืออยู่ตอนนี้ ใส่จำนวนกับต้นทุนเฉลี่ยทีละตัว หรือนำเข้าประวัติทั้งหมดจากไฟล์ CSV':'เจ้าของพอร์ตยังไม่ได้บันทึกรายการแรก';
   $('empty').hidden=has;$('hero').hidden=$('rest').hidden=!has;
   $('cur').hidden=!(S.fx?.r>0);$('cur').textContent=thb?'ดูเป็นดอลลาร์':'ดูเป็นบาท';
@@ -284,7 +285,11 @@ const guess=()=>{const h=location.hostname.toLowerCase();if(!h.endsWith('.github
 const repo=()=>guess()||HOME;
 const gh=async(path,opt={},tok=store.get('token'))=>{const a=await fetch('https://api.github.com/repos/'+repo()+path,{...opt,cache:'no-store',headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+tok}});if(!a.ok)throw{code:a.status};return a.json()};
 const enc=t=>{let b='';for(const c of new TextEncoder().encode(t))b+=String.fromCharCode(c);return btoa(b)},dec=t=>new TextDecoder().decode(Uint8Array.from(atob(t.replace(/\s/g,'')),c=>c.charCodeAt(0)));
-async function pull(){const f=await gh('/contents/data.json');S=real=JSON.parse(dec(f.content));sha=f.sha}
+// prices.json is written by the repository's own daily GitHub Action; a newer price typed by the owner wins
+let auto={};
+async function prices(){for(const u of['https://raw.githubusercontent.com/'+repo()+'/main/prices.json','prices.json?t='+Date.now()])try{const a=await fetch(u);if(a.ok){auto=(await a.json()).px||{};return}}catch{}}
+const mix=d=>{d.px=d.px||{};for(const k in auto)if(auto[k]?.p>0&&!(d.px[k]?.at>=auto[k].at))d.px[k]={...auto[k]};return d};
+async function pull(){const[f]=await Promise.all([gh('/contents/data.json'),prices()]);S=real=mix(JSON.parse(dec(f.content)));sha=f.sha}
 const push=n=>gh('/contents/data.json',{method:'PUT',body:JSON.stringify({message:'อัปเดตพอร์ต '+day(),content:enc(JSON.stringify(n,null,1)),sha})});
 const ERR={401:'โทเคนหมดอายุหรือไม่ถูกต้อง สร้างโทเคนใหม่แล้วตั้งรหัสอีกครั้ง',403:'โทเคนนี้ไม่มีสิทธิ์แก้ไข repository',404:'หา repository หรือไฟล์ data.json ไม่เจอ หรือโทเคนไม่มีสิทธิ์',409:'มีการบันทึกจากเครื่องอื่นก่อนหน้านี้ ปิดหน้าต่างนี้ โหลดหน้าใหม่ แล้วบันทึกอีกครั้ง'};
 async function commit(n,btn,err,dlg){
@@ -418,10 +423,10 @@ $('flog').onsubmit=async e=>{e.preventDefault();const b=$('gsave'),pw=$('gw').va
 (async()=>{
   if(store.get('token'))try{await pull();return enter()}catch(e){if(e?.code===401)store.set('token','')}
   // try the site first, then the same file straight from GitHub
-  let why=[];
+  const wait=Promise.race([prices(),new Promise(r=>setTimeout(r,4000))]);let why=[];
   for(const u of['data.json?t='+Date.now(),'data.json','https://raw.githubusercontent.com/'+(guess()||HOME)+'/main/data.json']){
     let d;try{const a=await fetch(u);if(!a.ok)throw Error(a.status);d=await a.json();if(!Array.isArray(d?.tx))throw Error('format')}catch(e){why.push(e?.message||'error');continue}
-    S=real=d;try{render()}catch(e){$('asof').textContent='แสดงผลไม่สำเร็จ: '+(e?.message||e)}return}
+    await wait;S=real=mix(d);try{render()}catch(e){$('asof').textContent='แสดงผลไม่สำเร็จ: '+(e?.message||e)}return}
   $('asof').textContent='โหลดข้อมูลไม่สำเร็จ ลองโหลดหน้าใหม่ ('+why.join(', ')+')'
 })();
 }
