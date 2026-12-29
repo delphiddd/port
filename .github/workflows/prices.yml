@@ -1,0 +1,31 @@
+name: อัปเดตราคาหุ้น
+on:
+  schedule:
+    - cron: '37 2 * * 2-6'
+  push:
+    branches: [main]
+    paths: [data.json]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: prices
+jobs:
+  prices:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - run: node update-prices.mjs
+        env:
+          MARKETSTACK_KEY: ${{ secrets.MARKETSTACK_KEY }}
+          ONLY_NEW: ${{ github.event_name == 'push' }}
+      - if: always()
+        run: |
+          git add prices.json 2>/dev/null || exit 0
+          git diff --cached --quiet && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'อัปเดตราคาอัตโนมัติ'
+          for i in 1 2 3; do git push && exit 0; git pull --rebase; done
+          exit 1
