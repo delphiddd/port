@@ -6,12 +6,12 @@
 <title>พอร์ต Financebro</title>
 <meta name="description" content="พอร์ตหุ้นสหรัฐของเพจ Financebro มูลค่า เงินต้น กำไรขาดทุน และทุกรายการซื้อขายพร้อมเหตุผล">
 <meta property="og:title" content="พอร์ต Financebro"><meta property="og:description" content="มูลค่า เงินต้น กำไรขาดทุน และทุกรายการซื้อขายพร้อมเหตุผล">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://api.github.com https://finnhub.io; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://raw.githubusercontent.com https://api.github.com https://finnhub.io; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='%231f5a96' stroke-width='8'/%3E%3Cpath d='M16 5a11 11 0 0 0-11 11' fill='none' stroke='%23b4570f' stroke-width='8'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=Schibsted+Grotesk:wght@400;500;700&display=swap">
 <style id="css">
-:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#fff,#23201d);--ink:light-dark(#15130f,#f3efe8);--mute:light-dark(#5e5850,#b0a89d);--line:light-dark(#cfcac2,#3b3732);--up:light-dark(#0a6b45,#5ccb98);--down:light-dark(#b82f18,#ff8a70);--tup:#0b6b45;--tdown:#b82f18;--btn:light-dark(#15130f,#f3efe8);--btnt:light-dark(#fff,#171513)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light dark;--bg:#e7e4df;--panel:#fff;--ink:#15130f;--mute:#5e5850;--line:#cfcac2;--up:#0a6b45;--down:#b82f18;--tup:#0b6b45;--tdown:#b82f18;--btn:#15130f;--btnt:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#171513;--panel:#23201d;--ink:#f3efe8;--mute:#b0a89d;--line:#3b3732;--up:#5ccb98;--down:#ff8a70;--btn:#f3efe8;--btnt:#171513}}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 html{scroll-padding-top:16px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk","Anuphan","Noto Sans Thai",sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
@@ -191,7 +191,7 @@ function calc(s){
   const h={},sells=[],by={},errs=[];let div=0,realized=0,sold=0;
   const list=s.tx.map((t,i)=>({t,i})).sort((a,b)=>a.t.d<b.t.d?-1:a.t.d>b.t.d?1:a.i-b.i);
   for(const{t}of list){
-    const o=h[t.s]??={s:t.s,q:0,c:0,last:0},f=t.f||0;
+    const o=h[t.s]||(h[t.s]={s:t.s,q:0,c:0,last:0}),f=t.f||0;
     if(t.t==='buy'||t.t==='open'){o.q+=t.q;o.c+=t.q*t.p+f;o.last=t.p}
     else if(t.t==='sell'){
       if(t.q>o.q+1e-6){errs.push({t,have:o.q});continue}
@@ -250,12 +250,14 @@ function render(){
   $('figs').innerHTML=`<div><dt>เงินต้น</dt><dd>${money(C.c)}</dd></div>`+(C.sells.length?`<div><dt>กำไรที่ล็อกแล้ว</dt><dd class="${cl(C.realized)}">${money(C.realized,1)}</dd></div>`:'');
   $('hold').innerHTML=C.rows.map(r=>`<tr><td><button class="txt" data-s="${E(r.s)}" title="ดูรายการของตัวนี้">${E(r.s)}</button><small>${r.q.toLocaleString('en-US',{maximumFractionDigits:2})} หุ้น ทุน ${price(r.avg)}</small></td><td>${r.at?price(r.p):'<span class="mute">รอราคา</span>'}</td><td><b>${money(r.v)}</b>${r.at?`<small class="${cl(r.pl)}">${money(r.pl,1)} (${pct(r.pc)})</small>`:''}</td></tr>`).join('')||'<tr><td>ตอนนี้ไม่ได้ถือหุ้น ขายออกหมดแล้ว</td></tr>';
   $('realized').hidden=!C.sells.length&&!C.div;$('tn').textContent=S.tx.length;
-  drawReal(C);drawTx(C);drawPie(C)}
+  let bad='';for(const f of[drawPie,drawReal,drawTx])try{f(C)}catch(e){bad+=' '+f.name+': '+(e?.message||e)}
+  if(bad)$('asof').textContent+=' · มีบางส่วนแสดงไม่ได้ ('+bad.trim()+')'}
 
 let tt;const toast=m=>{$('toast').textContent=m;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,5000)};
 // Data lives in data.json in the site's own GitHub repository. Visitors read it from the site; the owner writes it through GitHub's API.
+const HOME='delphiddd/port';
 const guess=()=>{const h=location.hostname.toLowerCase();if(!h.endsWith('.github.io'))return'';const u=h.slice(0,-10);return u+'/'+(location.pathname.split('/').filter(x=>x&&!x.includes('.'))[0]||h)};
-const repo=()=>store.get('repo')||guess();
+const repo=()=>store.get('repo')||guess()||HOME;
 const gh=async(path,opt={},tok=store.get('token'))=>{const a=await fetch('https://api.github.com/repos/'+repo()+path,{...opt,cache:'no-store',headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+tok}});if(!a.ok)throw{code:a.status};return a.json()};
 const enc=t=>{let b='';for(const c of new TextEncoder().encode(t))b+=String.fromCharCode(c);return btoa(b)},dec=t=>new TextDecoder().decode(Uint8Array.from(atob(t.replace(/\s/g,'')),c=>c.charCodeAt(0)));
 async function pull(){const f=await gh('/contents/data.json');S=real=JSON.parse(dec(f.content));sha=f.sha}
@@ -336,7 +338,7 @@ function parse(txt){
     let q=Math.abs(num(g('q')))||0,p=Math.abs(num(g('p')))||0;if(t==='div'){p=q&&p?q*p:q||p;q=1}if(t==='split'){q=q||p;p=0}
     const o={id:nid()+i.toString(36),d:date(g('d')),t,s:g('s').toUpperCase(),q,p,f:t==='buy'||t==='sell'?Math.abs(num(g('f')))||0:0,n:g('n').slice(0,1000)};if(!t||wrong(o))skip++;else rows.push(o)});
   // files are often newest first: keep same-day order right
-  if(rows.length>1&&rows[0].d>rows.at(-1).d)rows.reverse();
+  if(rows.length>1&&rows[0].d>rows[rows.length-1].d)rows.reverse();
   return{rows,skip,amb}}
 function showCsv(){
   const t=$('ct').value;csvRows=[];$('ce').textContent='';if(!t.trim()){$('cp').textContent='ยังไม่มีข้อมูล';$('csave').disabled=true;return}
@@ -374,8 +376,12 @@ $('flog').onsubmit=async e=>{e.preventDefault();const b=$('gsave'),t=$('gt').val
   catch(x){store.set('token','');store.set('repo',old);$('ge').textContent=x?.code===401?'โทเคนไม่ถูกต้องหรือหมดอายุ':ERR[x?.code]||'เชื่อมต่อ GitHub ไม่ได้ ลองใหม่'}b.disabled=false};
 (async()=>{
   if(store.get('token'))try{await pull();return enter()}catch(e){if(e?.code===401)store.set('token','')}
-  try{const a=await fetch('data.json?t='+Date.now(),{cache:'no-store'});if(!a.ok)throw 0;S=real=await a.json();render()}
-  catch{$('asof').textContent=location.protocol==='file:'?'เปิดจากไฟล์ในเครื่องยังไม่เห็นข้อมูล ต้องอัปโหลดขึ้นเว็บก่อน':'โหลดข้อมูลไม่สำเร็จ ลองโหลดหน้าใหม่'}
+  // try the site first, then the same file straight from GitHub
+  let why=[];
+  for(const u of['data.json?t='+Date.now(),'data.json','https://raw.githubusercontent.com/'+(guess()||HOME)+'/main/data.json']){
+    let d;try{const a=await fetch(u);if(!a.ok)throw Error(a.status);d=await a.json();if(!Array.isArray(d?.tx))throw Error('format')}catch(e){why.push(e?.message||'error');continue}
+    S=real=d;try{render()}catch(e){$('asof').textContent='แสดงผลไม่สำเร็จ: '+(e?.message||e)}return}
+  $('asof').textContent='โหลดข้อมูลไม่สำเร็จ ลองโหลดหน้าใหม่ ('+why.join(', ')+')'
 })();
 }
 </script>
