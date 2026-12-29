@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>พอร์ต Financebro</title>
+<meta name="description" content="พอร์ตหุ้นสหรัฐของเพจ Financebro มูลค่า เงินต้น กำไรขาดทุน และทุกรายการซื้อขายพร้อมเหตุผล">
+<meta property="og:title" content="พอร์ต Financebro"><meta property="og:description" content="มูลค่า เงินต้น กำไรขาดทุน และทุกรายการซื้อขายพร้อมเหตุผล">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://api.github.com https://finnhub.io; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='%231f5a96' stroke-width='8'/%3E%3Cpath d='M16 5a11 11 0 0 0-11 11' fill='none' stroke='%23b4570f' stroke-width='8'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=Schibsted+Grotesk:wght@400;500;700&display=swap">
+<style id="css">
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#fff,#23201d);--ink:light-dark(#15130f,#f3efe8);--mute:light-dark(#5e5850,#b0a89d);--line:light-dark(#cfcac2,#3b3732);--up:light-dark(#0a6b45,#5ccb98);--down:light-dark(#b82f18,#ff8a70);--tup:#0b6b45;--tdown:#b82f18;--btn:light-dark(#15130f,#f3efe8);--btnt:light-dark(#fff,#171513)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk","Anuphan","Noto Sans Thai",sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+.band{padding:clamp(24px,3.4vw,48px) max(4vw,16px)}.in{max-width:1240px;margin:auto}
+h1,h2,p,ul{margin:0}h1{font-size:20px;line-height:1.3}h2{font-size:clamp(26px,3vw,34px);line-height:1.2}
+.mute{color:var(--mute)}small,.sm{font-size:14px}.up{color:var(--up)}.down{color:var(--down)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 16px;border:1px solid var(--ink);background:none;border-radius:4px;cursor:pointer;font-weight:600}
+button:hover{background:color-mix(in srgb,var(--ink) 9%,transparent)}
+button.pri{background:var(--btn);color:var(--btnt)}button.pri:hover{opacity:.86}button:disabled{opacity:.5;cursor:default}
+button.txt{border:0;padding:0;min-height:32px;font-weight:700}button.txt:hover{background:none;text-decoration:underline}
+:focus-visible{outline:3px solid var(--down);outline-offset:2px}
+input,select,textarea{width:100%;min-height:44px;padding:8px 12px;font-size:16px;border:1px solid var(--mute);border-radius:4px;background:var(--panel)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.sp{justify-content:space-between}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.top{border-bottom:1px solid var(--line);padding-block:12px}
+.demo{background:var(--tdown);color:#fff;padding-block:8px}.demo button{border-color:#fff}
+.hero{--c0:#1f5a96;--c1:#b4570f;--c2:#0f7a78;--c3:#7b4a8e;--c4:#6c6a1c;--c5:#6a645c;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,3vw,44px);align-items:center}
+.val{font-size:clamp(40px,5.4vw,64px);font-weight:700;line-height:1.1;letter-spacing:-.02em}
+.pl{font-size:clamp(22px,2.6vw,30px);font-weight:700;line-height:1.3;margin-top:4px}
+.figs{border-top:2px solid var(--ink);margin-top:20px}
+.figs div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.figs dl,.figs dt,.figs dd{margin:0}.figs dd{font-weight:700;font-size:20px;text-align:end}.figs dd small{font-weight:500;display:block}
+.figs .lock dt,.figs .lock dd{font-size:clamp(20px,2.2vw,26px);font-weight:700}
+#pie{display:block;width:min(100%,400px);margin:auto}#pie text{text-anchor:middle;fill:#fff;font-weight:700;font-size:21px}#pie .p{font-weight:500;font-size:18px}#pie .c{fill:var(--ink);font-size:34px}#pie .cs{fill:var(--mute);font-weight:500;font-size:16px}
+.few{display:flex;flex-wrap:wrap;gap:4px 18px;justify-content:center;margin-top:10px}.few i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-inline-end:6px}#pc{text-align:center;margin-top:10px}
+.empty{background:var(--panel);padding:clamp(24px,5vw,64px);display:grid;gap:16px;justify-items:start}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}
+
+.white{background:var(--panel)}
+table{width:100%;border-collapse:collapse;margin-top:18px}
+th{font-size:14px;font-weight:500;color:var(--mute);text-align:end;border-bottom:2px solid var(--ink);padding:8px 10px}
+td{text-align:end;padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th:first-child,td:first-child{text-align:start;padding-inline-start:0}th:last-child,td:last-child{padding-inline-end:0}
+td b{font-weight:700}td small{display:block;color:var(--mute)}td .up,td .down{color:revert-layer}td small.up{color:var(--up)}td small.down{color:var(--down)}
+
+
+
+.real{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:clamp(20px,4vw,56px);margin-top:18px}
+.big{font-size:clamp(36px,4.6vw,56px);font-weight:700;line-height:1.1}
+.mb{display:grid;grid-template-columns:72px minmax(0,1fr) 104px;gap:10px;align-items:center;padding:5px 0}
+.mb div{display:grid;grid-template-columns:var(--n) var(--p);height:22px}.mb i{display:block;height:100%}.mb i.n{background:var(--tdown);justify-self:end;grid-column:1}.mb i.p{background:var(--tup);grid-column:2}.mb b{text-align:end}
+.chips button{min-height:44px;padding:4px 14px;border-color:var(--line)}.chips [aria-pressed=true]{background:var(--btn);color:var(--btnt)}
+
+@media(max-width:820px){.real{grid-template-columns:minmax(0,1fr)}}
+
+summary{cursor:pointer;min-height:44px;font-size:24px}summary h2{display:inline;font-size:24px}
+.filt{margin-top:16px;max-width:420px}
+#txs{list-style:none;padding:0;margin-top:14px;border-top:2px solid var(--ink)}
+#txs li{display:grid;grid-template-columns:104px 84px minmax(0,1fr) 170px 150px auto;gap:6px 14px;padding:13px 0;border-bottom:1px solid var(--line);align-items:start}
+.tag{font-weight:700}.r{text-align:end}#txs p{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--mute)}
+#txs li>button{min-height:36px;padding:2px 12px;font-size:14px}
+@media(max-width:820px){#txs li{grid-template:"t d" "m a" "e q"/minmax(0,1fr) auto}#txs .t{grid-area:t}#txs .d{grid-area:d;text-align:end}#txs .m{grid-area:m}#txs .a{grid-area:a}#txs .q{grid-area:q}#txs li>:last-child{grid-area:e;justify-self:start;align-self:end}}
+
+dialog{width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;border:0;border-radius:6px;padding:22px;background:var(--panel);color:var(--ink)}
+dialog::backdrop{background:rgb(0 0 0/.55)}dialog form{display:grid;gap:14px}dialog h2{font-size:24px}
+label{display:grid;gap:4px;font-size:14px;font-weight:600}.two label{align-content:end}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:6px;border:0;padding:0;margin:0}
+.seg label{position:relative;display:grid;place-items:center;min-height:44px;border:1px solid var(--mute);border-radius:4px;cursor:pointer}
+.seg input{position:absolute;inset:0;opacity:0;min-height:0;cursor:pointer}.seg label:has(:checked){background:var(--btn);color:var(--btnt)}.seg label:has(:focus-visible){outline:3px solid var(--down);outline-offset:2px}
+.prev{background:var(--bg);padding:12px 14px;border-radius:4px}.err{color:var(--down);font-weight:600}
+.pr{display:grid;grid-template-columns:minmax(0,1fr) 140px;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+#toast{position:fixed;inset:auto 16px 16px;margin:auto;width:fit-content;max-width:calc(100% - 32px);background:var(--btn);color:var(--btnt);padding:12px 18px;border-radius:4px;z-index:9}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:12px;border-bottom:1px solid var(--line)}.stack td,.stack td:first-child{display:flow-root;border:0;padding:3px 0;text-align:end}.stack td:first-child{text-align:start}.stack td:not(:first-child)::before{content:attr(data-l);float:inline-start;color:var(--mute);font-size:14px}.stack td small{display:block}}
+</style>
+</head>
+<body>
+<div id="shell">
+<header class="band top"><div class="in row sp">
+  <div><h1>พอร์ต Financebro</h1><p class="sm mute" id="asof">กำลังโหลด</p></div>
+  <div class="row">
+    <button id="cur" hidden>ดูเป็นบาท</button>
+    <button id="bview" hidden>ดูแบบที่คนอื่นเห็น</button>
+    <span class="row" id="own" hidden><button id="bpx">อัปเดตราคา</button><button id="badd" class="pri">บันทึกซื้อขาย</button></span>
+  </div>
+</div></header>
+<div class="band demo" id="demo" hidden><div class="in row sp"><span>นี่คือข้อมูลตัวอย่างที่แต่งขึ้น ไม่ใช่พอร์ตจริง และไม่ถูกบันทึก</span><button id="xdemo">ปิดตัวอย่าง</button></div></div>
+
+<main>
+<section class="band"><div class="in">
+  <div class="empty" id="empty" hidden>
+    <h2>ยังไม่มีรายการซื้อขาย</h2>
+    <p id="emptyt">เจ้าของพอร์ตยังไม่ได้บันทึกรายการแรก</p>
+    <div class="row"><span class="row" id="eown" hidden><button id="eadd" class="pri">ใส่หุ้นที่ถืออยู่</button><button id="ecsv">นำเข้าไฟล์ CSV</button></span><button id="bdemo">ดูหน้าตาด้วยข้อมูลตัวอย่าง</button></div>
+  </div>
+  <div class="hero" id="hero" hidden>
+    <div><p class="mute" id="vl">มูลค่าพอร์ต</p><p class="val" id="val"></p><p class="pl" id="pl"></p><div class="figs"><dl id="figs"></dl></div></div>
+    <div><svg id="pie" viewBox="0 0 400 400" role="img" aria-label="กราฟวงกลมสัดส่วนหุ้นในพอร์ต"></svg><div class="few sm" id="few"></div><p class="sm mute" id="pc"></p></div>
+  </div>
+</div></section>
+
+<div id="rest" hidden>
+<section class="band white" id="holdings"><div class="in">
+  <h2>หุ้นที่ถืออยู่</h2>
+  <table><thead><tr><th>หุ้น</th><th>ราคา</th><th>มูลค่า</th></tr></thead><tbody id="hold"></tbody></table>
+</div></section>
+
+<section class="band" id="realized"><div class="in">
+  <div class="row sp"><h2>กำไรที่ล็อกแล้ว</h2><div class="row chips" id="yrs"></div></div>
+  <div class="real"><div id="rsum"></div><div id="rbars"></div></div>
+</div></section>
+
+<section class="band" id="trades"><div class="in"><details id="td">
+  <summary><h2>รายการซื้อขาย (<span id="tn"></span>)</h2></summary>
+  <div class="row" id="town" hidden style="margin-top:14px"><button id="bcsv">นำเข้า CSV</button><button id="bcopy">คัดลอก CSV</button></div>
+  <div class="filt"><input id="fq" type="search" placeholder="ค้นชื่อหุ้นหรือเหตุผล" aria-label="ค้นหา"></div>
+  <ul id="txs"></ul><p id="more" class="row" style="margin-top:14px"><button id="bmore">ดูรายการเก่ากว่านี้</button></p></details>
+</div></section>
+</div>
+</main>
+<footer class="band sm mute" style="border-top:1px solid var(--line)"><div class="in">กำไรคิดจากต้นทุนเฉลี่ย รวมค่าธรรมเนียมแล้ว ราคาหุ้นไม่ใช่เรียลไทม์ ดูเวลาอัปเดตด้านบน ข้อมูลนี้เป็นบันทึกการลงทุนส่วนตัว ไม่ใช่คำแนะนำให้ซื้อหรือขาย<p style="margin-top:10px"><button class="txt" id="blog">สำหรับเจ้าของพอร์ต</button></p></div></footer>
+
+<dialog id="dtx" aria-labelledby="dtxh"><form id="ftx" novalidate>
+  <h2 id="dtxh">บันทึกรายการ</h2>
+  <fieldset class="seg" id="kinds"><label><input type="radio" name="t" id="t-buy" value="buy" checked>ซื้อ</label><label><input type="radio" name="t" id="t-sell" value="sell">ขาย</label><label><input type="radio" name="t" id="t-open" value="open">ยอดยกมา</label><label><input type="radio" name="t" id="t-div" value="div">ปันผล</label><label><input type="radio" name="t" id="t-split" value="split">แตกพาร์</label></fieldset>
+  <div class="two"><label>ชื่อหุ้น<input id="xs" list="syms" autocomplete="off" autocapitalize="characters" placeholder="RKLB"></label><label>วันที่<input id="xd" type="date"></label></div>
+  <datalist id="syms"></datalist>
+  <div class="two"><label id="lq"><span id="lqt">จำนวนหุ้น</span><input id="xq" inputmode="decimal" autocomplete="off"></label><label id="lp"><span id="lpt">ราคาต่อหุ้น (USD)</span><input id="xp" inputmode="decimal" autocomplete="off"></label></div>
+  <button type="button" id="ball" hidden>ขายทั้งหมดที่ถือ</button>
+  <label id="lf">ค่าธรรมเนียม (USD)<input id="xf" inputmode="decimal" autocomplete="off" placeholder="0"></label>
+  <label>เหตุผล (คนอื่นเห็นข้อความนี้)<textarea id="xn" rows="3" maxlength="1000"></textarea></label>
+  <p class="prev sm" id="prev" aria-live="polite"></p><p class="err" id="xe" role="alert"></p>
+  <div class="row sp"><button type="button" id="xdel" hidden>ลบรายการ</button><span class="row"><button type="button" data-x>ยกเลิก</button><button class="pri" id="xsave">บันทึก</button></span></div>
+</form></dialog>
+
+<dialog id="dpx" aria-labelledby="dpxh"><form id="fpx" novalidate>
+  <h2 id="dpxh">อัปเดตราคา</h2><p class="sm mute">เว้นว่างไว้ถ้าไม่ต้องการเปลี่ยนตัวนั้น</p>
+  <button type="button" id="bai">ดึงราคาล่าสุด</button>
+  <label id="lk">คีย์ Finnhub (ไม่บังคับ เก็บในเครื่องนี้เท่านั้น)<input id="fk" type="password" autocomplete="off"></label><p class="sm" id="ais" aria-live="polite"></p>
+  <div id="prs"></div>
+  <p class="err" id="pe" role="alert"></p>
+  <div class="row" style="justify-content:flex-end"><button type="button" data-x>ยกเลิก</button><button class="pri" id="psave">บันทึกราคา</button></div>
+</form></dialog>
+
+<dialog id="dcsv" aria-labelledby="dcsvh"><form id="fcsv" novalidate>
+  <h2 id="dcsvh">นำเข้ารายการจาก CSV</h2>
+  <p class="sm mute">แถวแรกต้องเป็นชื่อคอลัมน์ เช่น Date, Event, Symbol, Quantity, Price, Fee, Note</p>
+  <label>เลือกไฟล์<input type="file" id="cf" accept=".csv,.txt,.tsv"></label>
+  <label>หรือวางข้อความ<textarea id="ct" rows="6"></textarea></label>
+  <div class="prev sm" id="cp" aria-live="polite">ยังไม่มีข้อมูล</div><p class="err" id="ce" role="alert"></p>
+  <div class="row" style="justify-content:flex-end"><button type="button" data-x>ยกเลิก</button><button class="pri" id="csave" disabled>นำเข้า</button></div>
+</form></dialog>
+<dialog id="dlog" aria-labelledby="dlogh"><form id="flog" novalidate>
+  <h2 id="dlogh">เข้าโหมดแก้ไข</h2>
+  <p class="sm mute">ใช้โทเคนของ GitHub ที่แก้ไข repository นี้ได้ โทเคนเก็บไว้ในเบราว์เซอร์เครื่องนี้เท่านั้น อย่าใช้บนเครื่องคนอื่น</p>
+  <label>Repository<input id="gr" autocomplete="off" placeholder="ชื่อผู้ใช้/ชื่อrepo"></label>
+  <label>โทเคน<input id="gt" type="password" autocomplete="off" placeholder="github_pat_"></label>
+  <p class="err" id="ge" role="alert"></p>
+  <div class="row" style="justify-content:flex-end"><button type="button" data-x>ยกเลิก</button><button class="pri" id="gsave">เข้าใช้งาน</button></div>
+</form></dialog>
+<div id="toast" role="status" hidden></div>
+</div>
+<script id="app">
+{
+const $=i=>document.getElementById(i);
+const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const copy=o=>JSON.parse(JSON.stringify(o));
+const store={get:k=>{try{return localStorage.getItem('port.'+k)||''}catch{return''}},set:(k,v)=>{try{v?localStorage.setItem('port.'+k,v):localStorage.removeItem('port.'+k)}catch{}}};
+const KIND={buy:'ซื้อ',sell:'ขาย',div:'ปันผล',open:'ยอดยกมา',split:'แตกพาร์'};
+let S={v:1,tx:[],px:{},fx:null},sha='',live={},real=S,demo=false,owner=false,peek=false,yr='',shown=40,edit=null,newId='',busy=false,csvRows=[];
+let thb=false;try{thb=localStorage.getItem('thb')==='1'}catch{}
+const pad=n=>String(n).padStart(2,'0'),day=(d=new Date())=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const num=v=>{const s=String(v??'').replace(/[,$฿\s]/g,'');return s===''?NaN:Number(s)};
+const rate=()=>thb&&S.fx?.r>0?S.fx.r:1;
+const money=(v,sign)=>{const x=v*rate(),a=Math.abs(x),t=a.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}),z=t==='0.00';return(z?'':x<0?'−':sign?'+':'')+(rate()===1?'$':'฿')+t};
+const price=v=>'$'+v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:v<1?4:2});
+const qty=v=>v.toLocaleString('en-US',{maximumFractionDigits:6});
+const pct=v=>Number.isFinite(v)?(v<0?'−':'+')+Math.abs(v*100).toFixed(2)+'%':'';
+const cl=v=>v>0.004?'up':v<-0.004?'down':'';
+const dt=s=>{const[y,m,d]=String(s).split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('th-TH-u-ca-gregory',{day:'numeric',month:'short',year:'numeric'})};
+const when=s=>new Date(s).toLocaleString('th-TH-u-ca-gregory',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+
+// Average-cost ledger
+function calc(s){
+  const h={},sells=[],by={},errs=[];let div=0,realized=0,sold=0;
+  const list=s.tx.map((t,i)=>({t,i})).sort((a,b)=>a.t.d<b.t.d?-1:a.t.d>b.t.d?1:a.i-b.i);
+  for(const{t}of list){
+    const o=h[t.s]??={s:t.s,q:0,c:0,last:0},f=t.f||0;
+    if(t.t==='buy'||t.t==='open'){o.q+=t.q;o.c+=t.q*t.p+f;o.last=t.p}
+    else if(t.t==='sell'){
+      if(t.q>o.q+1e-6){errs.push({t,have:o.q});continue}
+      const avg=o.c/o.q,cost=avg*t.q,pl=t.q*t.p-f-cost;
+      o.q-=t.q;o.c-=cost;if(o.q<1e-6){o.q=0;o.c=0}
+      o.last=t.p;realized+=pl;sold+=cost;by[t.id]=pl;sells.push({t,avg,pl,cost});
+    }else if(t.t==='split'){if(o.q){o.q*=t.q}o.last/=t.q}
+    else if(t.t==='div')div+=t.p;
+  }
+  const rows=Object.values(h).filter(o=>o.q>0).map(o=>{
+    const x=(owner&&!peek&&!demo&&live[o.s])||s.px[o.s],ok=x?.p>0,p=ok?x.p:o.last,v=p*o.q;
+    return{...o,p,at:ok?x.at:null,us:ok&&x.us,v,avg:o.c/o.q,pl:v-o.c,pc:o.c?(v-o.c)/o.c:NaN}}).sort((a,b)=>b.v-a.v);
+  const v=rows.reduce((a,r)=>a+r.v,0),c=rows.reduce((a,r)=>a+r.c,0);
+  return{rows,h,sells,by,errs,div,realized,sold,v,c,list};
+}
+
+function drawPie(C){
+  const all=C.rows.length&&C.rows.every(r=>r.at),k=all?'v':'c',tot=C[k],R=C.rows.map(r=>({s:r.s,a:r[k]})).sort((a,b)=>b.a-a.a);
+  const L=R.length>6?[...R.slice(0,5),{s:'อื่นๆ',a:R.slice(5).reduce((x,r)=>x+r.a,0)}]:R,P=(a,r)=>[200+r*Math.sin(a),200-r*Math.cos(a)].map(v=>v.toFixed(2)).join(' ');let t=0,o='',few='';
+  L.forEach((x,i)=>{const f=x.a/tot,a=t,b=t+=f*2*Math.PI,m=(a+b)/2,big=b-a>Math.PI?1:0,n=(f*100).toFixed(1)+'%',[lx,ly]=P(m,146).split(' ').map(Number);
+    o+=f>.9999?`<circle cx="200" cy="200" r="146" fill="none" stroke="var(--c${i})" stroke-width="92"/>`:`<path d="M${P(a,192)}A192 192 0 ${big} 1 ${P(b,192)}L${P(b,100)}A100 100 0 ${big} 0 ${P(a,100)}Z" fill="var(--c${i})" stroke="var(--bg)" stroke-width="4"/>`;
+    if(f>=.09)o+=`<text x="${lx}" y="${ly-2}">${E(x.s)}</text><text class="p" x="${lx}" y="${ly+20}">${n}</text>`;else few+=`<span><i style="background:var(--c${i})"></i>${E(x.s)} ${n}</span>`});
+  $('pie').innerHTML=L.length?o+`<text class="c" x="200" y="204">${C.rows.length}</text><text class="cs" x="200" y="228">หุ้นที่ถือ</text>`:'';$('few').innerHTML=few;$('pc').textContent=!L.length?'':all?'สัดส่วนตามมูลค่าปัจจุบัน':'สัดส่วนตามต้นทุน จนกว่าจะใส่ราคาครบทุกตัว'}
+
+function drawReal(C){
+  const ys=[...new Set([...C.sells.map(x=>x.t.d),...S.tx.filter(t=>t.t==='div').map(t=>t.d)].map(d=>d.slice(0,4)))].sort().reverse();if(yr&&!ys.includes(yr))yr='';
+  $('yrs').innerHTML=ys.length?['',...ys].map(y=>`<button data-y="${E(y)}" aria-pressed="${y===yr}">${y?E(y):'ทั้งหมด'}</button>`).join(''):'';
+  const L=C.sells.filter(x=>x.t.d.startsWith(yr)),sum=L.reduce((a,x)=>a+x.pl,0),cost=L.reduce((a,x)=>a+x.cost,0),dv=S.tx.filter(t=>t.t==='div'&&t.d.startsWith(yr)).reduce((a,t)=>a+t.p,0);
+  if(!L.length){$('rsum').innerHTML=`<p class="big">${money(0)}</p><p class="mute">ยังไม่มีรายการขาย พอบันทึกการขาย กำไรหรือขาดทุนจริงจะขึ้นตรงนี้</p>${dv?`<p>ปันผลรับแล้ว ${money(dv)}</p>`:''}`;$('rbars').innerHTML='';return}
+  $('rsum').innerHTML=`<p class="big ${cl(sum)}">${money(sum,1)}</p><p>${pct(sum/cost)} จากต้นทุนที่ขายไป</p>${dv?`<p class="mute">ปันผลรับแล้ว ${money(dv,1)}</p>`:''}`;
+  const G={};for(const x of L){const k=yr?x.t.d.slice(0,7):x.t.d.slice(0,4);G[k]=(G[k]||0)+x.pl}
+  const V=Object.values(G),mx=Math.max(0,...V),mn=Math.max(0,...V.map(v=>-v)),tot=mx+mn||1;
+  $('rbars').innerHTML=`<p class="mute" style="margin-bottom:8px">${yr?'แยกตามเดือนที่ขาย':'แยกตามปีที่ขาย'}</p>`+Object.keys(G).sort().map(k=>{const v=G[k],n=yr?new Date(+k.slice(0,4),+k.slice(5)-1,1).toLocaleDateString('th-TH',{month:'short'}):k;
+    return`<div class="mb"><span>${E(n)}</span><div style="--n:${mn/tot*100}%;--p:${mx/tot*100}%"><i class="${v<0?'n':'p'}" style="width:${Math.max(1,Math.abs(v)/(v<0?mn:mx)*100)}%"></i></div><b class="${cl(v)}">${money(v,1)}</b></div>`}).join('');}
+
+function drawTx(C){
+  const q=$('fq').value.trim().toLowerCase(),all=C.list.map(x=>x.t).reverse().filter(t=>(!q||(t.s+' '+(t.n||'')).toLowerCase().includes(q)));
+  $('txs').innerHTML=all.slice(0,shown).map(t=>{
+    const amt=t.t==='split'?'':t.t==='div'?money(t.p,1):money(t.q*t.p),pl=C.by[t.id];
+    const det=t.t==='split'?`1 หุ้นเป็น ${qty(t.q)} หุ้น`:t.t==='div'?'เงินปันผล':`${qty(t.q)} หุ้น ที่ ${price(t.p)}${t.f?`<br><small class="mute">ค่าธรรมเนียม ${price(t.f)}</small>`:''}`;
+    return`<li><span class="d">${E(dt(t.d))}</span><span class="tag t">${KIND[t.t]}</span><div class="m"><b>${E(t.s)}</b>${t.n?`<p class="sm">${E(t.n)}</p>`:''}</div><span class="q r">${det}</span><span class="a r"><b>${amt}</b>${pl!==undefined?`<br><small class="${cl(pl)}">ล็อก ${money(pl,1)}</small>`:''}</span>${(owner||demo)&&!peek?`<button data-e="${E(t.id)}" aria-label="แก้ไขรายการ ${E(t.s)}">แก้ไข</button>`:'<span></span>'}</li>`}).join('')||'<li style="display:block"><span class="m">ไม่พบรายการที่ตรงกับที่ค้น</span></li>';
+  $('more').hidden=all.length<=shown}
+
+function render(){
+  const C=calc(S),has=S.tx.length>0,can=(owner||demo)&&!peek;$('bview').hidden=!owner||demo;$('bview').textContent=peek?'กลับไปโหมดแก้ไข':'ดูแบบที่คนอื่นเห็น';
+  $('demo').hidden=!demo;$('own').hidden=$('town').hidden=!can;$('eown').hidden=!owner||peek;$('bpx').hidden=!C.rows.length;
+  $('emptyt').textContent=owner&&!peek?'เริ่มจากหุ้นที่ถืออยู่ตอนนี้ ใส่จำนวนกับต้นทุนเฉลี่ยทีละตัว หรือนำเข้าประวัติทั้งหมดจากไฟล์ CSV':'เจ้าของพอร์ตยังไม่ได้บันทึกรายการแรก';
+  $('empty').hidden=has;$('hero').hidden=$('rest').hidden=!has;
+  $('cur').hidden=!(S.fx?.r>0);$('cur').textContent=thb?'ดูเป็นดอลลาร์':'ดูเป็นบาท';
+  const ats=C.rows.map(r=>r.at).filter(Boolean).sort(),miss=C.rows.filter(r=>!r.at).length,old=C.rows.find(r=>r.at===ats[0]);
+  $('asof').textContent=!C.rows.length?'บันทึกการลงทุนจริง ซื้อจริง ขายจริง':(ats.length?(old.us?'ราคาปิดตลาดสหรัฐ '+dt(old.us):'ราคา ณ '+when(old.at)):'ยังไม่ได้อัปเดตราคา')+(miss&&ats.length?` · รอราคา ${miss} ตัว`:'');
+  if(!has)return;
+  const pr=C.rows.filter(r=>r.at),un=pr.reduce((a,r)=>a+r.pl,0),uc=pr.reduce((a,r)=>a+r.c,0),none=C.rows.length&&!pr.length;
+  $('vl').textContent=none?'เงินต้น (รออัปเดตราคา)':'มูลค่าพอร์ต';$('val').textContent=money(C.v);
+  $('pl').className='pl '+cl(un);$('pl').textContent=none||!C.rows.length?'':`${un<0?'ติดลบ':'กำไร'} ${money(un,1)} (${pct(un/uc)})`;
+  $('figs').innerHTML=`<div><dt>เงินต้น</dt><dd>${money(C.c)}</dd></div>`+(C.sells.length?`<div><dt>กำไรที่ล็อกแล้ว</dt><dd class="${cl(C.realized)}">${money(C.realized,1)}</dd></div>`:'');
+  $('hold').innerHTML=C.rows.map(r=>`<tr><td><button class="txt" data-s="${E(r.s)}" title="ดูรายการของตัวนี้">${E(r.s)}</button><small>${r.q.toLocaleString('en-US',{maximumFractionDigits:2})} หุ้น ทุน ${price(r.avg)}</small></td><td>${r.at?price(r.p):'<span class="mute">รอราคา</span>'}</td><td><b>${money(r.v)}</b>${r.at?`<small class="${cl(r.pl)}">${money(r.pl,1)} (${pct(r.pc)})</small>`:''}</td></tr>`).join('')||'<tr><td>ตอนนี้ไม่ได้ถือหุ้น ขายออกหมดแล้ว</td></tr>';
+  $('realized').hidden=!C.sells.length&&!C.div;$('tn').textContent=S.tx.length;
+  drawReal(C);drawTx(C);drawPie(C)}
+
+let tt;const toast=m=>{$('toast').textContent=m;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,5000)};
+// Data lives in data.json in the site's own GitHub repository. Visitors read it from the site; the owner writes it through GitHub's API.
+const guess=()=>{const h=location.hostname.toLowerCase();if(!h.endsWith('.github.io'))return'';const u=h.slice(0,-10);return u+'/'+(location.pathname.split('/').filter(x=>x&&!x.includes('.'))[0]||h)};
+const repo=()=>store.get('repo')||guess();
+const gh=async(path,opt={},tok=store.get('token'))=>{const a=await fetch('https://api.github.com/repos/'+repo()+path,{...opt,cache:'no-store',headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+tok}});if(!a.ok)throw{code:a.status};return a.json()};
+const enc=t=>{let b='';for(const c of new TextEncoder().encode(t))b+=String.fromCharCode(c);return btoa(b)},dec=t=>new TextDecoder().decode(Uint8Array.from(atob(t.replace(/\s/g,'')),c=>c.charCodeAt(0)));
+async function pull(){const f=await gh('/contents/data.json');S=real=JSON.parse(dec(f.content));sha=f.sha}
+const push=n=>gh('/contents/data.json',{method:'PUT',body:JSON.stringify({message:'อัปเดตพอร์ต '+day(),content:enc(JSON.stringify(n,null,1)),sha})});
+const ERR={401:'โทเคนหมดอายุหรือไม่ถูกต้อง กด "ออกจากโหมดแก้ไข" ด้านล่างแล้วเข้าใหม่',403:'โทเคนนี้ไม่มีสิทธิ์แก้ไข repository',404:'หา repository หรือไฟล์ data.json ไม่เจอ หรือโทเคนไม่มีสิทธิ์',409:'มีการบันทึกจากเครื่องอื่นก่อนหน้านี้ ปิดหน้าต่างนี้ โหลดหน้าใหม่ แล้วบันทึกอีกครั้ง'};
+async function commit(n,btn,err,dlg){
+  if(busy)return;err.textContent='';
+  if(demo){S=n;dlg.close();render();return toast('เปลี่ยนในข้อมูลตัวอย่างแล้ว ไม่ได้บันทึกจริง')}
+  if(!owner)return;
+  busy=true;const o=btn.textContent;btn.disabled=true;btn.textContent='กำลังบันทึก';
+  try{const f=await push(n);sha=f.content.sha;S=real=n;for(const k in live)if(n.px[k]?.at>live[k].at)delete live[k];dlg.close();render();toast('บันทึกแล้ว คนอื่นจะเห็นในไม่กี่นาที')}
+  catch(e){err.textContent=ERR[e?.code]||'บันทึกไม่สำเร็จ ข้อมูลที่กรอกยังอยู่ ลองกดอีกครั้ง'}
+  finally{busy=false;btn.disabled=false;btn.textContent=o}}
+
+// A price saved before a split day is on the old share count
+function shift(n,t,k){const x=n.px[t.s];if(x&&(x.us||day(new Date(x.at)))<t.d)x.p=k?x.p/t.q:x.p*t.q}
+
+const kind=()=>document.querySelector('input[name=t]:checked').value;
+function read(){const t=kind(),o={id:edit?edit.id:newId,d:$('xd').value,t,s:$('xs').value.trim().toUpperCase(),q:t==='div'?1:num($('xq').value),p:t==='split'?0:num($('xp').value),f:t==='buy'||t==='sell'?num($('xf').value)||0:0,n:$('xn').value.trim()};return o}
+function wrong(o){
+  if(!/^[A-Z0-9][A-Z0-9 .\-]{0,19}$/.test(o.s))return'ใส่ชื่อหุ้นเป็นตัวอังกฤษ เช่น RKLB';
+  if(!/^\d{4}-\d\d-\d\d$/.test(o.d))return'เลือกวันที่';if(o.d>day())return'วันที่ยังมาไม่ถึง';
+  if(!(o.q>0))return o.t==='split'?'ใส่ตัวคูณ เช่น 3 ถ้าแตก 1 เป็น 3':'ใส่จำนวนหุ้นที่มากกว่า 0';
+  if(o.t!=='split'&&!(o.p>0))return o.t==='div'?'ใส่ยอดปันผลที่ได้รับ':'ใส่ราคาที่มากกว่า 0';if(o.f<0)return'ค่าธรรมเนียมติดลบไม่ได้';return''}
+const put=(s,o)=>{const n=copy(s),i=n.tx.findIndex(t=>t.id===o.id);if(i<0)n.tx.push(o);else{if(n.tx[i].t==='split')shift(n,n.tx[i],false);n.tx[i]=o}if(o.t==='split')shift(n,o,true);return n};
+const short=e=>`${dt(e.t.d)} ขาย ${e.t.s} ${qty(e.t.q)} หุ้น แต่ตอนนั้นมีแค่ ${qty(e.have)} หุ้น`;
+function form(){
+  const t=kind();$('lq').hidden=t==='div';$('lp').hidden=t==='split';$('lf').hidden=t!=='buy'&&t!=='sell';
+  $('lqt').textContent=t==='split'?'1 หุ้นเดิมกลายเป็นกี่หุ้น':'จำนวนหุ้น (ออปชัน 1 สัญญา = 100)';$('lpt').textContent=t==='div'?'ปันผลที่ได้รับ (USD)':t==='open'?'ต้นทุนเฉลี่ย (USD)':'ราคาต่อหุ้น (USD)';
+  const o=read(),base=copy(S);base.tx=base.tx.filter(x=>x.id!==o.id);const b=calc(base).h[o.s],have=b?.q||0;$('ball').hidden=t!=='sell'||!have;
+  let m='';
+  if(!wrong(o)){const C=calc(put(S,o)),h=C.h[o.s];
+    if(C.errs.length)m=short(C.errs[0]);
+    else if(t==='sell'){const x=C.sells.find(x=>x.t.id===o.id);m=`${x.pl<0?'ขาดทุนที่ล็อก':'กำไรที่ล็อก'} ${money(x.pl,1)} (${pct(x.pl/x.cost)}) เหลือ ${qty(h.q)} หุ้น`}
+    else if(t==='div')m=`รับปันผล ${money(o.p)}`;else m=h.q?`ถือรวม ${qty(h.q)} หุ้น ต้นทุนเฉลี่ย ${price(h.c/h.q)}`:'ขายออกหมดแล้ว'}
+  else m=t==='sell'&&o.s?`ถืออยู่ ${qty(have)} หุ้น`:t==='open'?'ใช้กับหุ้นที่มีอยู่ก่อนเริ่มบันทึกในเว็บนี้':'กรอกให้ครบแล้วจะเห็นผลตรงนี้';
+  $('prev').textContent=m}
+function openTx(t,k){
+  edit=t||null;newId=nid();$('dtxh').textContent=t?'แก้ไขรายการ':'บันทึกรายการ';$('xdel').hidden=!t;$('xdel').textContent='ลบรายการ';delete $('xdel').dataset.sure;$('xe').textContent='';
+  $('t-'+(t?.t||k||'buy')).checked=true;$('xs').value=t?.s||'';$('xd').value=t?.d||day();$('xq').value=t&&t.t!=='div'?t.q:'';$('xp').value=t&&t.t!=='split'?t.p:'';$('xf').value=t?.f||'';$('xn').value=t?.n||'';
+  $('syms').innerHTML=[...new Set(S.tx.map(x=>x.s))].map(s=>`<option value="${E(s)}">`).join('');form();$('dtx').showModal()}
+$('ftx').addEventListener('input',form);
+$('ftx').onsubmit=e=>{e.preventDefault();const o=read(),w=wrong(o);if(w)return $('xe').textContent=w;const n=put(S,o),C=calc(n);if(C.errs.length)return $('xe').textContent=short(C.errs[0]);commit(n,$('xsave'),$('xe'),$('dtx'))};
+$('ball').onclick=()=>{const o=read(),b=copy(S);b.tx=b.tx.filter(x=>x.id!==o.id);$('xq').value=+(calc(b).h[o.s]?.q||0).toFixed(6);form()};
+$('xdel').onclick=()=>{const b=$('xdel');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='กดอีกครั้งเพื่อลบ';return}const n=copy(S);if(edit.t==='split')shift(n,edit,false);n.tx=n.tx.filter(t=>t.id!==edit.id);const C=calc(n);if(C.errs.length)return $('xe').textContent='ลบไม่ได้ เพราะ '+short(C.errs[0]);commit(n,$('xsave'),$('xe'),$('dtx'))};
+
+function openPx(){
+  const C=calc(S);$('pe').textContent=$('ais').textContent='';
+  $('prs').innerHTML=C.rows.map((r,i)=>`<div class="pr"><label for="p${i}">${E(r.s)}<small class="mute" id="i${i}">${r.at?'ล่าสุด '+E(when(r.at)):'ยังไม่มีราคา'}</small></label><input id="p${i}" data-p="${E(r.s)}" inputmode="decimal" autocomplete="off" placeholder="${E(+r.p.toFixed(4))}"></div>`).join('')+`<div class="pr"><label for="pfx">1 ดอลลาร์ เท่ากับกี่บาท<small class="mute" id="ifx">ใส่แล้วจะมีปุ่มดูเป็นบาท</small></label><input id="pfx" inputmode="decimal" autocomplete="off" placeholder="${E(S.fx?.r||'')}"></div>`;
+  $('bai').hidden=$('lk').hidden=demo;$('fk').value=store.get('finnhub');$('dpx').showModal()}
+$('fpx').onsubmit=e=>{e.preventDefault();const n=copy(S),at=new Date().toISOString();let k=0;
+  for(const i of $('prs').querySelectorAll('input')){if(!i.value.trim())continue;const v=num(i.value);if(!(v>0)){$('pe').textContent='ราคาต้องเป็นตัวเลขมากกว่า 0';return i.focus()}if(i.id==='pfx')n.fx={r:v,at};else n.px[i.dataset.p]={p:v,at:i.dataset.at||at};k++}
+  if(!k)return $('pe').textContent='ยังไม่ได้ใส่ราคาตัวไหน';commit(n,$('psave'),$('pe'),$('dpx'))};
+// Finnhub quote: c = last price, t = its time in seconds
+async function quote(s){const a=await fetch('https://finnhub.io/api/v1/quote?symbol='+encodeURIComponent(s)+'&token='+encodeURIComponent(store.get('finnhub')),{cache:'no-store'});if(!a.ok)throw{code:a.status};const q=await a.json();return q.c>0&&q.t>0?{p:q.c,at:new Date(q.t*1000).toISOString()}:null}
+$('bai').onclick=async()=>{
+  const b=$('bai'),inp=[...$('prs').querySelectorAll('[data-p]')];store.set('finnhub',$('fk').value.trim());if(!store.get('finnhub'))return $('ais').textContent='ใส่คีย์ Finnhub ก่อน หรือพิมพ์ราคาเองก็ได้';
+  b.disabled=true;$('ais').textContent='กำลังดึงราคา';let k=0;
+  try{for(const i of inp){const q=await quote(i.dataset.p);if(!q)continue;i.value=q.p;i.dataset.at=q.at;i.oninput=()=>delete i.dataset.at;const old=Number(i.placeholder);$('i'+i.id.slice(1)).textContent='ราคา ณ '+when(q.at)+(old&&Math.abs(q.p/old-1)>.25?' ต่างจากเดิมเกิน 25% เช็กอีกที':'');k++}
+    $('ais').textContent=k?`ได้ ${k} ราคา ตรวจแล้วกดบันทึก`:'ไม่เจอราคา พิมพ์เองได้เลย'}
+  catch(e){$('ais').textContent=e?.code===401||e?.code===403?'คีย์ Finnhub ใช้ไม่ได้':e?.code===429?'ดึงถี่เกินไป รอหนึ่งนาที':'ดึงราคาไม่สำเร็จ ลองใหม่หรือพิมพ์เอง'}
+  b.disabled=false;tick()};
+// Live prices show only in the owner's own browser until they are saved
+async function tick(){if(!owner||demo||document.hidden||!store.get('finnhub'))return;try{for(const r of calc(S).rows){const q=await quote(r.s);if(q&&!(S.px[r.s]?.at>q.at))live[r.s]=q}render()}catch{}}
+setInterval(tick,60000);
+
+function parse(txt){
+  const head=txt.split(/\r?\n/)[0]||'',sep=['\t',';',','].sort((a,b)=>head.split(b).length-head.split(a).length)[0],R=[];let c='',r=[],q=false;
+  for(let i=0;i<txt.length;i++){const ch=txt[i];if(q){if(ch==='"'){if(txt[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}else if(ch==='"')q=true;else if(ch===sep){r.push(c);c=''}else if(ch==='\n'){r.push(c);R.push(r);r=[];c=''}else if(ch!=='\r')c+=ch}
+  r.push(c);R.push(r);
+  const H=R.shift().map(x=>x.replace(/^\uFEFF/,'').trim().toLowerCase()),col=re=>H.findIndex(x=>re.test(x));
+  const K={d:col(/date|วันที่/),t:col(/event|type|action|side|operation|ประเภท|รายการ/),s:col(/symbol|ticker|หุ้น$|ชื่อหุ้น/),q:col(/quantity|shares|qty|จำนวน/),p:col(/^price|ราคา|price per/),f:col(/fee|commission|ธรรมเนียม/),n:col(/note|comment|reason|เหตุผล/)};
+  if([K.d,K.t,K.s,K.q,K.p].some(x=>x<0))return{bad:'หาคอลัมน์ไม่ครบ ต้องมีวันที่ ประเภท ชื่อหุ้น จำนวน และราคา',rows:[]};
+  const body=R.filter(x=>x.some(y=>y.trim())),sl=body.map(x=>(x[K.d]||'').match(/^\s*(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})/)).filter(Boolean),dm=sl.some(m=>+m[1]>12),amb=sl.length&&!dm&&!sl.some(m=>+m[2]>12);
+  const date=s=>{let m=s.match(/(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/),y,o,d;if(m)[,y,o,d]=m;else if(m=s.match(/^\s*(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})/)){y=m[3];[o,d]=dm?[m[2],m[1]]:[m[1],m[2]]}else return'';y=+y>2400?+y-543:+y;return +o<13&&+d<32?`${y}-${pad(+o)}-${pad(+d)}`:''};
+  const rows=[];let skip=0;
+  body.forEach((x,i)=>{const g=k=>K[k]<0?'':(x[K[k]]||'').trim(),e=g('t').toLowerCase(),t=/sell|ขาย/.test(e)?'sell':/buy|ซื้อ/.test(e)?'buy':/divid|ปันผล/.test(e)?'div':/split|แตกพาร์/.test(e)?'split':/open|ยกมา/.test(e)?'open':'';
+    let q=Math.abs(num(g('q')))||0,p=Math.abs(num(g('p')))||0;if(t==='div'){p=q&&p?q*p:q||p;q=1}if(t==='split'){q=q||p;p=0}
+    const o={id:nid()+i.toString(36),d:date(g('d')),t,s:g('s').toUpperCase(),q,p,f:t==='buy'||t==='sell'?Math.abs(num(g('f')))||0:0,n:g('n').slice(0,1000)};if(!t||wrong(o))skip++;else rows.push(o)});
+  // files are often newest first: keep same-day order right
+  if(rows.length>1&&rows[0].d>rows.at(-1).d)rows.reverse();
+  return{rows,skip,amb}}
+function showCsv(){
+  const t=$('ct').value;csvRows=[];$('ce').textContent='';if(!t.trim()){$('cp').textContent='ยังไม่มีข้อมูล';$('csave').disabled=true;return}
+  const r=parse(t);if(r.bad){$('cp').textContent=r.bad;$('csave').disabled=true;return}csvRows=r.rows;
+  $('cp').innerHTML=`<b>อ่านได้ ${r.rows.length} รายการ${r.skip?` ข้าม ${r.skip} แถวที่ไม่ใช่ซื้อขายหุ้นหรือข้อมูลไม่ครบ`:''}</b>${r.amb?'<br>วันที่อ่านเป็น เดือน/วัน/ปี เช็กให้ตรงก่อน':''}`+r.rows.slice(0,5).map(o=>`<br>${E(dt(o.d))} ${KIND[o.t]} ${E(o.s)} ${o.t==='div'?price(o.p):o.t==='split'?'x'+qty(o.q):qty(o.q)+' ที่ '+price(o.p)}`).join('')+(r.rows.length>5?'<br>…':'');$('csave').disabled=!r.rows.length}
+$('ct').oninput=showCsv;$('cf').onchange=async()=>{const f=$('cf').files[0];if(f){$('ct').value=await f.text();showCsv()}};
+$('fcsv').onsubmit=e=>{e.preventDefault();const n=copy(S);n.tx.push(...csvRows);const C=calc(n);if(C.errs.length)return $('ce').textContent=short(C.errs[0])+' เพิ่มยอดยกมาของตัวนี้ก่อน แล้วนำเข้าใหม่';commit(n,$('csave'),$('ce'),$('dcsv'))};
+const openCsv=()=>{$('ct').value='';$('cf').value='';showCsv();$('dcsv').showModal()};
+$('bcopy').onclick=async()=>{const q=v=>`"${String(v??'').replace(/"/g,'""')}"`,T={buy:'Buy',sell:'Sell',div:'Dividend',split:'Split',open:'Open'};
+  try{await navigator.clipboard.writeText('Date,Event,Symbol,Quantity,Price,Fee,Note\n'+calc(S).list.map(({t})=>[t.d,T[t.t],t.s,t.q,t.p,t.f||0,q(t.n)].join(',')).join('\n'));toast('คัดลอกแล้ว วางลงใน Excel หรือ Numbers ได้เลย')}catch{toast('คัดลอกไม่ได้ในเบราว์เซอร์นี้')}};
+
+function sample(){
+  const y=new Date().getFullYear()-1,T=(m,d,t,s,q,p,n,yy=y)=>({id:nid(),d:`${yy}-${pad(m)}-${pad(d)}`,t,s,q,p,f:t==='buy'||t==='sell'?1:0,n:n||''});
+  const tx=[T(1,14,'buy','AAPL',30,180,'ธุรกิจบริการโตต่อเนื่อง กระแสเงินสดแข็งแรง'),T(2,3,'buy','NVDA',40,95,'ความต้องการชิป AI ยังมากกว่าที่ผลิตได้'),T(3,18,'buy','TSLA',20,240,'ลองไม้เล็ก รอดูยอดส่งมอบ'),T(4,9,'buy','KO',60,68,'ตัวถ่วงน้ำหนักให้พอร์ตนิ่งขึ้น'),T(5,20,'sell','TSLA',20,205,'ยอดส่งมอบต่ำกว่าที่คิด เหตุผลที่ซื้อไม่จริงแล้ว'),T(6,12,'buy','MSFT',12,410,'รายได้คลาวด์เร่งขึ้น'),T(7,1,'div','KO',1,30.6),T(8,22,'sell','NVDA',15,142,'ขายบางส่วนเพราะน้ำหนักในพอร์ตเกิน 40%'),T(10,6,'sell','AAPL',10,228,'ล็อกกำไรบางส่วน'),T(11,17,'buy','NVDA',8,128,'ย่อลงมาใกล้จุดที่อยากเพิ่ม')];
+  const at=new Date().toISOString(),P=(p)=>({p,at});
+  return{v:1,tx,px:{AAPL:P(221.4),NVDA:P(151.2),KO:P(65.1),MSFT:P(447.8)},fx:{r:33,at}}}
+const leave=()=>{demo=false;S=real;yr='';render()};
+
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if('x'in b.dataset)b.closest('dialog').close();
+  else if(b.dataset.e){const t=S.tx.find(t=>t.id===b.dataset.e);t&&openTx(t)}
+  else if(b.dataset.s){$('fq').value=b.dataset.s;shown=40;$('td').open=true;drawTx(calc(S));$('trades').scrollIntoView()}
+  else if('y'in b.dataset){yr=b.dataset.y;drawReal(calc(S))}});
+$('badd').onclick=()=>openTx();$('eadd').onclick=()=>openTx(null,'open');$('bpx').onclick=openPx;$('ecsv').onclick=$('bcsv').onclick=openCsv;
+$('bdemo').onclick=()=>{demo=true;S=sample();yr=S.tx[0].d.slice(0,4);render();scrollTo(0,0)};$('xdemo').onclick=leave;
+$('bview').onclick=()=>{peek=!peek;$('td').open=!peek;render();scrollTo(0,0)};$('cur').onclick=()=>{thb=!thb;try{localStorage.setItem('thb',thb?'1':'0')}catch{}render()};
+$('fq').oninput=()=>{shown=40;drawTx(calc(S))};$('bmore').onclick=()=>{shown+=60;drawTx(calc(S))};
+for(const d of document.querySelectorAll('dialog'))d.addEventListener('cancel',e=>busy&&e.preventDefault());
+$('blog').onclick=()=>{if(owner){store.set('token','');owner=peek=false;live={};$('td').open=false;render();$('blog').textContent='สำหรับเจ้าของพอร์ต';return toast('ออกจากโหมดแก้ไขแล้ว')}$('gr').value=repo();$('gt').value='';$('ge').textContent='';$('dlog').showModal()};
+const enter=()=>{owner=true;$('td').open=true;$('blog').textContent='ออกจากโหมดแก้ไข';render();tick()};
+$('flog').onsubmit=async e=>{e.preventDefault();const b=$('gsave'),t=$('gt').value.trim(),n=$('gr').value.trim().replace(/^https:\/\/github\.com\//,'').replace(/\/$/,'');
+  if(!/^[\w.-]+\/[\w.-]+$/.test(n)||!t)return $('ge').textContent='ใส่ repository แบบ ชื่อผู้ใช้/ชื่อrepo และโทเคน';
+  b.disabled=true;$('ge').textContent='';const old=store.get('repo');store.set('repo',n);
+  try{const i=await gh('',{},t);if(!i.permissions?.push)throw{code:403};store.set('token',t);await pull();leave();$('gt').value='';$('dlog').close();enter();toast('เข้าโหมดแก้ไขแล้ว')}
+  catch(x){store.set('token','');store.set('repo',old);$('ge').textContent=x?.code===401?'โทเคนไม่ถูกต้องหรือหมดอายุ':ERR[x?.code]||'เชื่อมต่อ GitHub ไม่ได้ ลองใหม่'}b.disabled=false};
+(async()=>{
+  if(store.get('token'))try{await pull();return enter()}catch(e){if(e?.code===401)store.set('token','')}
+  try{const a=await fetch('data.json?t='+Date.now(),{cache:'no-store'});if(!a.ok)throw 0;S=real=await a.json();render()}
+  catch{$('asof').textContent=location.protocol==='file:'?'เปิดจากไฟล์ในเครื่องยังไม่เห็นข้อมูล ต้องอัปโหลดขึ้นเว็บก่อน':'โหลดข้อมูลไม่สำเร็จ ลองโหลดหน้าใหม่'}
+})();
+}
+</script>
+</body>
+</html>
