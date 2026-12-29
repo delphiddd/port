@@ -58,6 +58,7 @@ td b{font-weight:700}td small{display:block;color:var(--mute)}td .up,td .down{co
 .mb div{display:grid;grid-template-columns:var(--n) var(--p);height:22px}.mb i{display:block;height:100%}.mb i.n{background:var(--tdown);justify-self:end;grid-column:1}.mb i.p{background:var(--tup);grid-column:2}.mb b{text-align:end}
 .chips button{min-height:44px;padding:4px 14px;border-color:var(--line)}.chips [aria-pressed=true]{background:var(--btn);color:var(--btnt)}
 
+@media(max-width:560px){#hold td,#holdh th{padding-inline:4px}#hold td:first-child,#holdh th:first-child{padding-inline-start:0}#hold td:last-child,#holdh th:last-child{padding-inline-end:0}#hold .sk{gap:8px}#hold .ic{width:32px;height:32px;font-size:11px}#hold td{font-size:15px}#hold small{font-size:13px}}
 @media(max-width:820px){.real{grid-template-columns:minmax(0,1fr)}}
 
 .why{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:24px clamp(20px,3vw,44px);margin-top:18px}.why article{border-top:2px solid var(--ink);padding-top:12px}.why h3{margin:0;font-size:18px}.why p{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:6px}
@@ -109,7 +110,7 @@ label{display:grid;gap:4px;font-size:14px;font-weight:600}.two label{align-conte
 <div id="rest" hidden>
 <section class="band white" id="holdings"><div class="in">
   <h2>หุ้นที่ถืออยู่</h2>
-  <table><thead><tr><th>หุ้น</th><th>ราคา</th><th>มูลค่า</th></tr></thead><tbody id="hold"></tbody></table>
+  <table><thead id="holdh"><tr><th>หุ้น</th><th>ทุนเฉลี่ย</th><th>ราคา</th><th>มูลค่า</th></tr></thead><tbody id="hold"></tbody></table>
 </div></section>
 
 <section class="band" id="reasons"><div class="in">
@@ -273,7 +274,7 @@ function render(){
   $('vl').textContent=none?'เงินต้น (รออัปเดตราคา)':'มูลค่าพอร์ต';$('val').textContent=money(C.v);
   $('pl').className='pl '+cl(un);$('pl').textContent=none||!C.rows.length?'':`${un<0?'ติดลบ':'กำไร'} ${money(un,1)} (${pct(un/uc)})`;
   $('figs').innerHTML=`<div><dt>เงินต้น</dt><dd>${money(C.c)}</dd></div>`+`<div class="lock"><dt>กำไรที่ล็อกแล้ว</dt><dd class="${cl(C.realized+base)}">${money(C.realized+base,1)}<small class="mute">${base?(C.sells.length?`รวม ${money(base,1)} ก่อนเริ่มเว็บนี้`:'สะสมก่อนเริ่มเว็บนี้'):C.sells.length?pct(C.realized/C.sold):'ยังไม่ได้ขาย'}</small>${can?'<button class="sm" data-b="1" style="margin-top:6px">แก้ยอดสะสม</button>':''}</dd></div>`;
-  $('hold').innerHTML=C.rows.map(r=>`<tr><td><div class="sk">${icon(r.s)}<div><button class="txt" data-s="${E(r.s)}" title="ดูรายการของตัวนี้">${E(r.s)}</button><small>${r.q.toLocaleString('en-US',{maximumFractionDigits:2})} หุ้น ทุน ${price(r.avg)}</small></div></div></td><td>${r.at?price(r.p):'<span class="mute">รอราคา</span>'}</td><td><b>${money(r.v)}</b>${r.at?`<small class="${cl(r.pl)}">${money(r.pl,1)} (${pct(r.pc)})</small>`:''}</td></tr>`).join('')||'<tr><td>ตอนนี้ไม่ได้ถือหุ้น ขายออกหมดแล้ว</td></tr>';
+  $('hold').innerHTML=C.rows.map(r=>`<tr><td><div class="sk">${icon(r.s)}<div><button class="txt" data-s="${E(r.s)}" title="ดูรายการของตัวนี้">${E(r.s)}</button><small>${r.q.toLocaleString('en-US',{maximumFractionDigits:2})} หุ้น</small></div></div></td><td>${price(r.avg)}</td><td>${r.at?price(r.p):'<span class="mute">รอราคา</span>'}</td><td><b>${money(r.v)}</b>${r.at?`<small class="${cl(r.pl)}">${money(r.pl,1)} (${pct(r.pc)})</small>`:''}</td></tr>`).join('')||'<tr><td>ตอนนี้ไม่ได้ถือหุ้น ขายออกหมดแล้ว</td></tr>';
   $('realized').hidden=!C.sells.length&&!C.div;$('tn').textContent=S.tx.length;
   let bad='';for(const f of[drawPie,drawWhy,drawReal,drawTx])try{f(C)}catch(e){bad+=' '+f.name+': '+(e?.message||e)}
   if(bad)$('asof').textContent+=' · มีบางส่วนแสดงไม่ได้ ('+bad.trim()+')'}
