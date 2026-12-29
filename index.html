@@ -164,6 +164,11 @@ label{display:grid;gap:4px;font-size:14px;font-weight:600}.two label{align-conte
   <label>เหตุผล (คนอื่นเห็นข้อความนี้)<textarea id="wn" rows="9" maxlength="2000"></textarea></label><p class="err" id="we" role="alert"></p>
   <div class="row" style="justify-content:flex-end"><button type="button" data-x>ยกเลิก</button><button class="pri" id="wsave">บันทึก</button></div>
 </form></dialog>
+<dialog id="dbase" aria-labelledby="dbaseh"><form id="fbase" novalidate>
+  <h2 id="dbaseh">กำไรที่ล็อกไว้ก่อนเริ่มเว็บนี้</h2><p class="sm mute">การขายที่บันทึกในเว็บจะบวกเพิ่มให้เอง ใส่ลบถ้าขาดทุน</p>
+  <label>ยอดสะสม (USD)<input id="bn" inputmode="text" autocomplete="off"></label><p class="err" id="be" role="alert"></p>
+  <div class="row" style="justify-content:flex-end"><button type="button" data-x>ยกเลิก</button><button class="pri" id="bsave">บันทึก</button></div>
+</form></dialog>
 <dialog id="dlog" aria-labelledby="dlogh"><form id="flog" novalidate>
   <h2 id="dlogh">เข้าโหมดแก้ไข</h2><p class="sm mute" id="gn"></p>
   <label id="lt">โทเคน GitHub<input id="gt" type="password" autocomplete="off" placeholder="github_pat_"></label>
@@ -228,6 +233,7 @@ function drawPie(C){
 function drawWhy(C){
   const can=(owner||demo)&&!peek,W=S.why||{},L=C.rows.filter(r=>can||W[r.s]);$('reasons').hidden=!L.length;
   $('whys').innerHTML=L.map(r=>`<article><h3>เหตุผลที่ซื้อหุ้น ${E(r.s)}</h3><p class="${W[r.s]?'':'mute'}">${E(W[r.s]||'ยังไม่ได้ใส่เหตุผล')}</p>${can?`<button class="sm" style="margin-top:10px" data-w="${E(r.s)}">แก้ไขเหตุผล</button>`:''}</article>`).join('')}
+$('fbase').onsubmit=e=>{e.preventDefault();const v=num($('bn').value.replace('−','-')||'0');if(!Number.isFinite(v))return $('be').textContent='ใส่เป็นตัวเลข';const n=copy(S);n.base=v;commit(n,$('bsave'),$('be'),$('dbase'))};
 let ws='';const openWhy=s=>{ws=s;$('dwhyh').textContent='เหตุผลที่ซื้อหุ้น '+s;$('wn').value=(S.why||{})[s]||'';$('we').textContent='';$('dwhy').showModal()};
 $('fwhy').onsubmit=e=>{e.preventDefault();const n=copy(S),v=$('wn').value.trim();n.why=n.why||{};if(v)n.why[ws]=v;else delete n.why[ws];commit(n,$('wsave'),$('we'),$('dwhy'))};
 function drawReal(C){
@@ -235,7 +241,7 @@ function drawReal(C){
   $('yrs').innerHTML=ys.length?['',...ys].map(y=>`<button data-y="${E(y)}" aria-pressed="${y===yr}">${y?E(y):'ทั้งหมด'}</button>`).join(''):'';
   const L=C.sells.filter(x=>x.t.d.startsWith(yr)),sum=L.reduce((a,x)=>a+x.pl,0),cost=L.reduce((a,x)=>a+x.cost,0),dv=S.tx.filter(t=>t.t==='div'&&t.d.startsWith(yr)).reduce((a,t)=>a+t.p,0);
   if(!L.length){$('rsum').innerHTML=`<p class="big">${money(0)}</p><p class="mute">ยังไม่มีรายการขาย พอบันทึกการขาย กำไรหรือขาดทุนจริงจะขึ้นตรงนี้</p>${dv?`<p>ปันผลรับแล้ว ${money(dv)}</p>`:''}`;$('rbars').innerHTML='';return}
-  $('rsum').innerHTML=`<p class="big ${cl(sum)}">${money(sum,1)}</p><p>${pct(sum/cost)} จากต้นทุนที่ขายไป</p>${dv?`<p class="mute">ปันผลรับแล้ว ${money(dv,1)}</p>`:''}`;
+  $('rsum').innerHTML=`<p class="big ${cl(sum)}">${money(sum,1)}</p><p>${pct(sum/cost)} จากต้นทุนที่ขายไป</p>${S.base?`<p class="mute">เฉพาะที่ขายผ่านเว็บนี้ ไม่รวม ${money(S.base,1)} ก่อนหน้า</p>`:''}${dv?`<p class="mute">ปันผลรับแล้ว ${money(dv,1)}</p>`:''}`;
   const G={};for(const x of L){const k=yr?x.t.d.slice(0,7):x.t.d.slice(0,4);G[k]=(G[k]||0)+x.pl}
   const V=Object.values(G),mx=Math.max(0,...V),mn=Math.max(0,...V.map(v=>-v)),tot=mx+mn||1;
   $('rbars').innerHTML=`<p class="mute" style="margin-bottom:8px">${yr?'แยกตามเดือนที่ขาย':'แยกตามปีที่ขาย'}</p>`+Object.keys(G).sort().map(k=>{const v=G[k],n=yr?new Date(+k.slice(0,4),+k.slice(5)-1,1).toLocaleDateString('th-TH',{month:'short'}):k;
@@ -258,10 +264,10 @@ function render(){
   const ats=C.rows.map(r=>r.at).filter(Boolean).sort(),miss=C.rows.filter(r=>!r.at).length,old=C.rows.find(r=>r.at===ats[0]);
   $('asof').textContent=!C.rows.length?'บันทึกการลงทุนจริง ซื้อจริง ขายจริง':(ats.length?(old.us?'ราคาปิดตลาดสหรัฐ '+dt(old.us):'ราคา ณ '+when(old.at)):'ยังไม่ได้อัปเดตราคา')+(miss&&ats.length?` · รอราคา ${miss} ตัว`:'');
   if(!has)return;
-  const pr=C.rows.filter(r=>r.at),un=pr.reduce((a,r)=>a+r.pl,0),uc=pr.reduce((a,r)=>a+r.c,0),none=C.rows.length&&!pr.length;
+  const pr=C.rows.filter(r=>r.at),un=pr.reduce((a,r)=>a+r.pl,0),base=S.base||0,uc=pr.reduce((a,r)=>a+r.c,0),none=C.rows.length&&!pr.length;
   $('vl').textContent=none?'เงินต้น (รออัปเดตราคา)':'มูลค่าพอร์ต';$('val').textContent=money(C.v);
   $('pl').className='pl '+cl(un);$('pl').textContent=none||!C.rows.length?'':`${un<0?'ติดลบ':'กำไร'} ${money(un,1)} (${pct(un/uc)})`;
-  $('figs').innerHTML=`<div><dt>เงินต้น</dt><dd>${money(C.c)}</dd></div>`+`<div class="lock"><dt>กำไรที่ล็อกแล้ว</dt><dd class="${cl(C.realized)}">${money(C.realized,1)}<small>${C.sells.length?pct(C.realized/C.sold):'ยังไม่ได้ขาย'}</small></dd></div>`;
+  $('figs').innerHTML=`<div><dt>เงินต้น</dt><dd>${money(C.c)}</dd></div>`+`<div class="lock"><dt>กำไรที่ล็อกแล้ว</dt><dd class="${cl(C.realized+base)}">${money(C.realized+base,1)}<small class="mute">${base?(C.sells.length?`รวม ${money(base,1)} ก่อนเริ่มเว็บนี้`:'สะสมก่อนเริ่มเว็บนี้'):C.sells.length?pct(C.realized/C.sold):'ยังไม่ได้ขาย'}</small>${can?'<button class="sm" data-b="1" style="margin-top:6px">แก้ยอดสะสม</button>':''}</dd></div>`;
   $('hold').innerHTML=C.rows.map(r=>`<tr><td><button class="txt" data-s="${E(r.s)}" title="ดูรายการของตัวนี้">${E(r.s)}</button><small>${r.q.toLocaleString('en-US',{maximumFractionDigits:2})} หุ้น ทุน ${price(r.avg)}</small></td><td>${r.at?price(r.p):'<span class="mute">รอราคา</span>'}</td><td><b>${money(r.v)}</b>${r.at?`<small class="${cl(r.pl)}">${money(r.pl,1)} (${pct(r.pc)})</small>`:''}</td></tr>`).join('')||'<tr><td>ตอนนี้ไม่ได้ถือหุ้น ขายออกหมดแล้ว</td></tr>';
   $('realized').hidden=!C.sells.length&&!C.div;$('tn').textContent=S.tx.length;
   let bad='';for(const f of[drawPie,drawWhy,drawReal,drawTx])try{f(C)}catch(e){bad+=' '+f.name+': '+(e?.message||e)}
@@ -373,6 +379,7 @@ const leave=()=>{demo=false;S=real;yr='';render()};
 
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if('x'in b.dataset)b.closest('dialog').close();
+  else if(b.dataset.b){$('bn').value=S.base||'';$('be').textContent='';$('dbase').showModal()}
   else if(b.dataset.w)openWhy(b.dataset.w);
   else if(b.dataset.e){const t=S.tx.find(t=>t.id===b.dataset.e);t&&openTx(t)}
   else if(b.dataset.s){$('fq').value=b.dataset.s;shown=40;$('td').open=true;drawTx(calc(S));$('trades').scrollIntoView()}
