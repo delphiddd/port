@@ -156,12 +156,12 @@ label{display:grid;gap:4px;font-size:14px;font-weight:600}.two label{align-conte
   <div class="row" style="justify-content:flex-end"><button type="button" data-x>ยกเลิก</button><button class="pri" id="csave" disabled>นำเข้า</button></div>
 </form></dialog>
 <dialog id="dlog" aria-labelledby="dlogh"><form id="flog" novalidate>
-  <h2 id="dlogh">เข้าโหมดแก้ไข</h2>
-  <p class="sm mute">ใช้โทเคนของ GitHub ที่แก้ไข repository นี้ได้ โทเคนเก็บไว้ในเบราว์เซอร์เครื่องนี้เท่านั้น อย่าใช้บนเครื่องคนอื่น</p>
-  <label>Repository<input id="gr" autocomplete="off" placeholder="ชื่อผู้ใช้/ชื่อrepo"></label>
-  <label>โทเคน<input id="gt" type="password" autocomplete="off" placeholder="github_pat_"></label>
+  <h2 id="dlogh">เข้าโหมดแก้ไข</h2><p class="sm mute" id="gn"></p>
+  <label id="lt">โทเคน GitHub<input id="gt" type="password" autocomplete="off" placeholder="github_pat_"></label>
+  <label>รหัสผ่าน<input id="gw" type="password" autocomplete="current-password"></label>
+  <label id="lw">พิมพ์รหัสผ่านอีกครั้ง<input id="gw2" type="password" autocomplete="new-password"></label>
   <p class="err" id="ge" role="alert"></p>
-  <div class="row" style="justify-content:flex-end"><button type="button" data-x>ยกเลิก</button><button class="pri" id="gsave">เข้าใช้งาน</button></div>
+  <div class="row sp"><button type="button" class="txt sm" id="gswap">ลืมรหัส</button><span class="row"><button type="button" data-x>ยกเลิก</button><button class="pri" id="gsave">เข้าใช้งาน</button></span></div>
 </form></dialog>
 <div id="toast" role="status" hidden></div>
 </div>
@@ -257,12 +257,12 @@ let tt;const toast=m=>{$('toast').textContent=m;$('toast').hidden=false;clearTim
 // Data lives in data.json in the site's own GitHub repository. Visitors read it from the site; the owner writes it through GitHub's API.
 const HOME='delphiddd/port';
 const guess=()=>{const h=location.hostname.toLowerCase();if(!h.endsWith('.github.io'))return'';const u=h.slice(0,-10);return u+'/'+(location.pathname.split('/').filter(x=>x&&!x.includes('.'))[0]||h)};
-const repo=()=>store.get('repo')||guess()||HOME;
+const repo=()=>guess()||HOME;
 const gh=async(path,opt={},tok=store.get('token'))=>{const a=await fetch('https://api.github.com/repos/'+repo()+path,{...opt,cache:'no-store',headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+tok}});if(!a.ok)throw{code:a.status};return a.json()};
 const enc=t=>{let b='';for(const c of new TextEncoder().encode(t))b+=String.fromCharCode(c);return btoa(b)},dec=t=>new TextDecoder().decode(Uint8Array.from(atob(t.replace(/\s/g,'')),c=>c.charCodeAt(0)));
 async function pull(){const f=await gh('/contents/data.json');S=real=JSON.parse(dec(f.content));sha=f.sha}
 const push=n=>gh('/contents/data.json',{method:'PUT',body:JSON.stringify({message:'อัปเดตพอร์ต '+day(),content:enc(JSON.stringify(n,null,1)),sha})});
-const ERR={401:'โทเคนหมดอายุหรือไม่ถูกต้อง กด "ออกจากโหมดแก้ไข" ด้านล่างแล้วเข้าใหม่',403:'โทเคนนี้ไม่มีสิทธิ์แก้ไข repository',404:'หา repository หรือไฟล์ data.json ไม่เจอ หรือโทเคนไม่มีสิทธิ์',409:'มีการบันทึกจากเครื่องอื่นก่อนหน้านี้ ปิดหน้าต่างนี้ โหลดหน้าใหม่ แล้วบันทึกอีกครั้ง'};
+const ERR={401:'โทเคนหมดอายุหรือไม่ถูกต้อง สร้างโทเคนใหม่แล้วตั้งรหัสอีกครั้ง',403:'โทเคนนี้ไม่มีสิทธิ์แก้ไข repository',404:'หา repository หรือไฟล์ data.json ไม่เจอ หรือโทเคนไม่มีสิทธิ์',409:'มีการบันทึกจากเครื่องอื่นก่อนหน้านี้ ปิดหน้าต่างนี้ โหลดหน้าใหม่ แล้วบันทึกอีกครั้ง'};
 async function commit(n,btn,err,dlg){
   if(busy)return;err.textContent='';
   if(demo){S=n;dlg.close();render();return toast('เปลี่ยนในข้อมูลตัวอย่างแล้ว ไม่ได้บันทึกจริง')}
@@ -367,13 +367,28 @@ $('bdemo').onclick=()=>{demo=true;S=sample();yr=S.tx[0].d.slice(0,4);render();sc
 $('bview').onclick=()=>{peek=!peek;$('td').open=!peek;render();scrollTo(0,0)};$('cur').onclick=()=>{thb=!thb;try{localStorage.setItem('thb',thb?'1':'0')}catch{}render()};
 $('fq').oninput=()=>{shown=40;drawTx(calc(S))};$('bmore').onclick=()=>{shown+=60;drawTx(calc(S))};
 for(const d of document.querySelectorAll('dialog'))d.addEventListener('cancel',e=>busy&&e.preventDefault());
-$('blog').onclick=()=>{if(owner){store.set('token','');owner=peek=false;live={};$('td').open=false;render();$('blog').textContent='สำหรับเจ้าของพอร์ต';return toast('ออกจากโหมดแก้ไขแล้ว')}$('gr').value=repo();$('gt').value='';$('ge').textContent='';$('dlog').showModal()};
+$('blog').onclick=()=>{if(owner){store.set('token','');owner=peek=false;live={};$('td').open=false;render();$('blog').textContent='สำหรับเจ้าของพอร์ต';return toast('ออกจากโหมดแก้ไขแล้ว')}openLog()};
 const enter=()=>{owner=true;$('td').open=true;$('blog').textContent='ออกจากโหมดแก้ไข';render();tick()};
-$('flog').onsubmit=async e=>{e.preventDefault();const b=$('gsave'),t=$('gt').value.trim(),n=$('gr').value.trim().replace(/^https:\/\/github\.com\//,'').replace(/\/$/,'');
-  if(!/^[\w.-]+\/[\w.-]+$/.test(n)||!t)return $('ge').textContent='ใส่ repository แบบ ชื่อผู้ใช้/ชื่อrepo และโทเคน';
-  b.disabled=true;$('ge').textContent='';const old=store.get('repo');store.set('repo',n);
-  try{const i=await gh('',{},t);if(!i.permissions?.push)throw{code:403};store.set('token',t);await pull();leave();$('gt').value='';$('dlog').close();enter();toast('เข้าโหมดแก้ไขแล้ว')}
-  catch(x){store.set('token','');store.set('repo',old);$('ge').textContent=x?.code===401?'โทเคนไม่ถูกต้องหรือหมดอายุ':ERR[x?.code]||'เชื่อมต่อ GitHub ไม่ได้ ลองใหม่'}b.disabled=false};
+// key.json holds the GitHub token locked with the owner's password (PBKDF2 + AES-GCM). The password itself is never stored or sent.
+const b64=u=>{let b='';for(const c of new Uint8Array(u))b+=String.fromCharCode(c);return btoa(b)},un64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+const derive=async(pw,salt,iterations)=>crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt,iterations},await crypto.subtle.importKey('raw',new TextEncoder().encode(pw.normalize('NFKC')),'PBKDF2',false,['deriveKey']),{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+const lock=async(tok,pw)=>{const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),it=1000000;return{v:1,it,salt:b64(salt),iv:b64(iv),ct:b64(await crypto.subtle.encrypt({name:'AES-GCM',iv},await derive(pw,salt,it),new TextEncoder().encode(tok)))}};
+const unlock=async(k,pw)=>new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:un64(k.iv)},await derive(pw,un64(k.salt),k.it),un64(k.ct)));
+let saved=null,setup=false;
+async function findKey(){for(const u of['key.json?t='+Date.now(),'https://raw.githubusercontent.com/'+repo()+'/main/key.json'])try{const a=await fetch(u);if(a.ok)return await a.json()}catch{}return null}
+function mode(x){setup=x;$('lt').hidden=$('lw').hidden=!x;$('gw').autocomplete=x?'new-password':'current-password';$('gswap').hidden=!saved;$('gswap').textContent=x?'กลับไปใส่รหัส':'ลืมรหัส';$('gsave').textContent=x?'ตั้งรหัส':'เข้าใช้งาน';$('dlogh').textContent=x?'ตั้งรหัสผ่าน':'เข้าโหมดแก้ไข';
+  $('gn').textContent=x?'วางโทเคนครั้งเดียว แล้วตั้งรหัสผ่านอย่างน้อย 12 ตัว ครั้งต่อไปใช้รหัสอย่างเดียวได้ทุกเครื่อง':'';$('ge').textContent=''}
+async function openLog(){$('gt').value=$('gw').value=$('gw2').value='';saved=await findKey();mode(!saved);$('dlog').showModal()}
+$('gswap').onclick=()=>mode(!setup);
+$('flog').onsubmit=async e=>{e.preventDefault();const b=$('gsave'),pw=$('gw').value,err=$('ge'),lab=b.textContent;let t=$('gt').value.trim();err.textContent='';
+  if(setup){if(!t)return err.textContent='วางโทเคนก่อน';if([...pw].length<12)return err.textContent='รหัสต้องยาวอย่างน้อย 12 ตัว';if(pw!==$('gw2').value)return err.textContent='รหัสสองช่องไม่ตรงกัน'}else if(!pw)return err.textContent='ใส่รหัสผ่าน';
+  b.disabled=true;b.textContent='กำลังตรวจ';
+  try{
+    if(!setup)try{t=await unlock(saved,pw)}catch{throw{pw:1}}
+    if(!(await gh('',{},t)).permissions?.push)throw{code:403};
+    if(setup){const k=await lock(t,pw),o=await gh('/contents/key.json',{},t).catch(x=>{if(x?.code===404)return null;throw x});await gh('/contents/key.json',{method:'PUT',body:JSON.stringify({message:'ตั้งรหัสเจ้าของพอร์ต',content:enc(JSON.stringify(k)),...(o?{sha:o.sha}:{})})},t)}
+    store.set('token',t);await pull();$('gt').value=$('gw').value=$('gw2').value='';$('dlog').close();demo=false;yr='';enter();toast(setup?'ตั้งรหัสแล้ว เครื่องอื่นใช้รหัสนี้ได้ในไม่กี่นาที':'เข้าโหมดแก้ไขแล้ว')}
+  catch(x){store.set('token','');err.textContent=x?.pw?'รหัสไม่ถูกต้อง':ERR[x?.code]||'เชื่อมต่อ GitHub ไม่ได้ ลองใหม่'}b.disabled=false;b.textContent=lab};
 (async()=>{
   if(store.get('token'))try{await pull();return enter()}catch(e){if(e?.code===401)store.set('token','')}
   // try the site first, then the same file straight from GitHub
