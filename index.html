@@ -6,7 +6,7 @@
 <title>พอร์ต Financebro</title>
 <meta name="description" content="พอร์ตหุ้นสหรัฐของเพจ Financebro มูลค่า เงินต้น กำไรขาดทุน และทุกรายการซื้อขายพร้อมเหตุผล">
 <meta property="og:title" content="พอร์ต Financebro"><meta property="og:description" content="มูลค่า เงินต้น กำไรขาดทุน และทุกรายการซื้อขายพร้อมเหตุผล">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://raw.githubusercontent.com https://api.github.com https://finnhub.io; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://api.elbstream.com; connect-src 'self' https://raw.githubusercontent.com https://api.github.com https://finnhub.io; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='%231f5a96' stroke-width='8'/%3E%3Cpath d='M16 5a11 11 0 0 0-11 11' fill='none' stroke='%23b4570f' stroke-width='8'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=Schibsted+Grotesk:wght@400;500;700&display=swap">
 <style id="css">
@@ -47,6 +47,7 @@ table{width:100%;border-collapse:collapse;margin-top:18px}
 th{font-size:14px;font-weight:500;color:var(--mute);text-align:end;border-bottom:2px solid var(--ink);padding:8px 10px}
 td{text-align:end;padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}
 th:first-child,td:first-child{text-align:start;padding-inline-start:0}th:last-child,td:last-child{padding-inline-end:0}
+.sk{display:flex;gap:12px;align-items:flex-start}.ic{position:relative;flex:none;width:40px;height:40px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:var(--line);font-size:13px;font-weight:700}.ic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#fff}
 td b{font-weight:700}td small{display:block;color:var(--mute)}td .up,td .down{color:revert-layer}td small.up{color:var(--up)}td small.down{color:var(--down)}
 
 
@@ -128,7 +129,7 @@ label{display:grid;gap:4px;font-size:14px;font-weight:600}.two label{align-conte
 </div></section>
 </div>
 </main>
-<footer class="band sm mute" style="border-top:1px solid var(--line)"><div class="in">กำไรคิดจากต้นทุนเฉลี่ย รวมค่าธรรมเนียมแล้ว ราคาหุ้นไม่ใช่เรียลไทม์ ดูเวลาอัปเดตด้านบน ข้อมูลนี้เป็นบันทึกการลงทุนส่วนตัว ไม่ใช่คำแนะนำให้ซื้อหรือขาย<p style="margin-top:10px"><button class="txt" id="blog">สำหรับเจ้าของพอร์ต</button></p></div></footer>
+<footer class="band sm mute" style="border-top:1px solid var(--line)"><div class="in">กำไรคิดจากต้นทุนเฉลี่ย รวมค่าธรรมเนียมแล้ว ราคาหุ้นไม่ใช่เรียลไทม์ ดูเวลาอัปเดตด้านบน ข้อมูลนี้เป็นบันทึกการลงทุนส่วนตัว ไม่ใช่คำแนะนำให้ซื้อหรือขาย<p style="margin-top:10px;font-size:16px">ไอคอนหุ้นจาก <a href="https://elbstream.com" target="_blank" rel="noopener" style="color:inherit">Elbstream</a></p><p style="margin-top:10px"><button class="txt" id="blog">สำหรับเจ้าของพอร์ต</button></p></div></footer>
 
 <dialog id="dtx" aria-labelledby="dtxh"><form id="ftx" novalidate>
   <h2 id="dtxh">บันทึกรายการ</h2>
@@ -255,6 +256,9 @@ function drawTx(C){
     return`<li><span class="d">${E(dt(t.d))}</span><span class="tag t">${t.t==='open'?'':KIND[t.t]}</span><div class="m"><b>${E(t.s)}</b></div><span class="q r">${det}</span><span class="a r"><b>${amt}</b>${pl!==undefined?`<br><small class="${cl(pl)}">ล็อก ${money(pl,1)}</small>`:''}</span>${(owner||demo)&&!peek?`<button data-e="${E(t.id)}" aria-label="แก้ไขรายการ ${E(t.s)}">แก้ไข</button>`:'<span></span>'}</li>`}).join('')||'<li style="display:block"><span class="m">ไม่พบรายการที่ตรงกับที่ค้น</span></li>';
   $('more').hidden=all.length<=shown}
 
+// Company icon by ticker; the letters underneath stay when no icon exists
+const icon=s=>`<span class="ic" aria-hidden="true">${E(s.slice(0,2))}<img alt="" width="40" height="40" src="https://api.elbstream.com/logos/symbol/${encodeURIComponent(s)}?format=png&size=96"></span>`;
+$('hold').addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.remove()},true);
 function render(){
   const C=calc(S),has=S.tx.length>0,can=(owner||demo)&&!peek;$('bview').hidden=!owner||demo;$('bview').textContent=peek?'กลับไปโหมดแก้ไข':'ดูแบบที่คนอื่นเห็น';
   $('demo').hidden=!demo;$('own').hidden=$('town').hidden=!can;$('eown').hidden=!owner||peek;$('bpx').hidden=!C.rows.length;
@@ -268,7 +272,7 @@ function render(){
   $('vl').textContent=none?'เงินต้น (รออัปเดตราคา)':'มูลค่าพอร์ต';$('val').textContent=money(C.v);
   $('pl').className='pl '+cl(un);$('pl').textContent=none||!C.rows.length?'':`${un<0?'ติดลบ':'กำไร'} ${money(un,1)} (${pct(un/uc)})`;
   $('figs').innerHTML=`<div><dt>เงินต้น</dt><dd>${money(C.c)}</dd></div>`+`<div class="lock"><dt>กำไรที่ล็อกแล้ว</dt><dd class="${cl(C.realized+base)}">${money(C.realized+base,1)}<small class="mute">${base?(C.sells.length?`รวม ${money(base,1)} ก่อนเริ่มเว็บนี้`:'สะสมก่อนเริ่มเว็บนี้'):C.sells.length?pct(C.realized/C.sold):'ยังไม่ได้ขาย'}</small>${can?'<button class="sm" data-b="1" style="margin-top:6px">แก้ยอดสะสม</button>':''}</dd></div>`;
-  $('hold').innerHTML=C.rows.map(r=>`<tr><td><button class="txt" data-s="${E(r.s)}" title="ดูรายการของตัวนี้">${E(r.s)}</button><small>${r.q.toLocaleString('en-US',{maximumFractionDigits:2})} หุ้น ทุน ${price(r.avg)}</small></td><td>${r.at?price(r.p):'<span class="mute">รอราคา</span>'}</td><td><b>${money(r.v)}</b>${r.at?`<small class="${cl(r.pl)}">${money(r.pl,1)} (${pct(r.pc)})</small>`:''}</td></tr>`).join('')||'<tr><td>ตอนนี้ไม่ได้ถือหุ้น ขายออกหมดแล้ว</td></tr>';
+  $('hold').innerHTML=C.rows.map(r=>`<tr><td><div class="sk">${icon(r.s)}<div><button class="txt" data-s="${E(r.s)}" title="ดูรายการของตัวนี้">${E(r.s)}</button><small>${r.q.toLocaleString('en-US',{maximumFractionDigits:2})} หุ้น ทุน ${price(r.avg)}</small></div></div></td><td>${r.at?price(r.p):'<span class="mute">รอราคา</span>'}</td><td><b>${money(r.v)}</b>${r.at?`<small class="${cl(r.pl)}">${money(r.pl,1)} (${pct(r.pc)})</small>`:''}</td></tr>`).join('')||'<tr><td>ตอนนี้ไม่ได้ถือหุ้น ขายออกหมดแล้ว</td></tr>';
   $('realized').hidden=!C.sells.length&&!C.div;$('tn').textContent=S.tx.length;
   let bad='';for(const f of[drawPie,drawWhy,drawReal,drawTx])try{f(C)}catch(e){bad+=' '+f.name+': '+(e?.message||e)}
   if(bad)$('asof').textContent+=' · มีบางส่วนแสดงไม่ได้ ('+bad.trim()+')'}
