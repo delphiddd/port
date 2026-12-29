@@ -261,7 +261,7 @@ function render(){
   const pr=C.rows.filter(r=>r.at),un=pr.reduce((a,r)=>a+r.pl,0),uc=pr.reduce((a,r)=>a+r.c,0),none=C.rows.length&&!pr.length;
   $('vl').textContent=none?'เงินต้น (รออัปเดตราคา)':'มูลค่าพอร์ต';$('val').textContent=money(C.v);
   $('pl').className='pl '+cl(un);$('pl').textContent=none||!C.rows.length?'':`${un<0?'ติดลบ':'กำไร'} ${money(un,1)} (${pct(un/uc)})`;
-  $('figs').innerHTML=`<div><dt>เงินต้น</dt><dd>${money(C.c)}</dd></div>`+(C.sells.length?`<div><dt>กำไรที่ล็อกแล้ว</dt><dd class="${cl(C.realized)}">${money(C.realized,1)}</dd></div>`:'');
+  $('figs').innerHTML=`<div><dt>เงินต้น</dt><dd>${money(C.c)}</dd></div>`+`<div class="lock"><dt>กำไรที่ล็อกแล้ว</dt><dd class="${cl(C.realized)}">${money(C.realized,1)}<small>${C.sells.length?pct(C.realized/C.sold):'ยังไม่ได้ขาย'}</small></dd></div>`;
   $('hold').innerHTML=C.rows.map(r=>`<tr><td><button class="txt" data-s="${E(r.s)}" title="ดูรายการของตัวนี้">${E(r.s)}</button><small>${r.q.toLocaleString('en-US',{maximumFractionDigits:2})} หุ้น ทุน ${price(r.avg)}</small></td><td>${r.at?price(r.p):'<span class="mute">รอราคา</span>'}</td><td><b>${money(r.v)}</b>${r.at?`<small class="${cl(r.pl)}">${money(r.pl,1)} (${pct(r.pc)})</small>`:''}</td></tr>`).join('')||'<tr><td>ตอนนี้ไม่ได้ถือหุ้น ขายออกหมดแล้ว</td></tr>';
   $('realized').hidden=!C.sells.length&&!C.div;$('tn').textContent=S.tx.length;
   let bad='';for(const f of[drawPie,drawWhy,drawReal,drawTx])try{f(C)}catch(e){bad+=' '+f.name+': '+(e?.message||e)}
